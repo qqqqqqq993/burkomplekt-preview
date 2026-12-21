@@ -1,0 +1,14 @@
+---
+layout: null
+---
+[
+{%- assign comma = false -%}
+{%- for file in site.static_files -%}
+  {%- assign dir = file.path | slice: 0, 9 -%}
+  {%- if dir == "/gallery/" -%}
+    {%- if comma -%},{%- endif -%}
+    {{ file.name | jsonify }}
+    {%- assign comma = true -%}
+  {%- endif -%}
+{%- endfor -%}
+]

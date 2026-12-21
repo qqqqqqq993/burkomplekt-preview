@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Управление галереей — Буркомплект</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102547;background:#f2f5f9;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#102547;color:white}header div,main{width:min(920px,92%);margin:auto}header div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header div{padding:18px 0}header a{color:white;font-weight:600}.brand{font-weight:850;font-size:1.16rem;letter-spacing:-.05em;text-decoration:none}.brand span{color:#ff8855}
+main{padding:36px 0 64px}h1,h2{line-height:1.1;letter-spacing:-.04em;margin:0}h1{font-size:clamp(2rem,4vw,2.9rem)}h2{font-size:1.5rem}
+section{margin-top:24px;padding:clamp(16px,4vw,32px);border:1px solid #dfe7ef;border-radius:9px;background:white}
+p{color:#465a76}li+li{margin-top:10px}ol{padding-left:24px;margin:20px 0 24px}li::marker{font-weight:700;color:#184589}
+main a{color:#184589}a{text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:3px solid #4374cb;outline-offset:3px}
+.action,button{display:inline-block;background:#fa652a;color:#171d29;font:inherit;font-weight:700;text-decoration:none;padding:12px 19px;border-radius:6px;border:0;cursor:pointer}
+.action:hover{background:#ff854d}button{background:#e8eff9;color:#184589;font-size:.95rem;padding:10px 14px}
+.note{margin:18px 0 0;font-size:.94rem}.list{margin-top:18px}.item{display:flex;align-items:center;gap:16px;padding:15px 0;border-top:1px solid #e1e7ef;overflow-wrap:anywhere}
+.item img,.item video{width:clamp(84px,24vw,155px);background:#102547;aspect-ratio:16/9;object-fit:contain;flex:none;border-radius:4px}
+.item strong{display:block;margin-bottom:5px}.item a{font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div><a class="brand" href="./">БУР<span>КОМПЛЕКТ</span></a><a href="./?page=%2Fgallery%2F">Открыть галерею</a></div></header>
+<main>
+<h1>Управление галереей</h1>
+<p>Публиковать фото и видео могут только пользователи с правом записи в репозиторий сайта. Вход и подтверждение загрузки проходят на GitHub.</p>
+<section>
+  <h2>Как добавить фото или видео</h2>
+  <ol>
+    <li>Назовите файл так, как должна выглядеть подпись. Например, <strong>Буровой ключ 113 мм.jpg</strong>.</li>
+    <li>Нажмите «Загрузить на GitHub» и войдите в свой аккаунт. Выберите <strong>Choose your files</strong> и добавьте один или несколько файлов.</li>
+    <li>Нажмите <strong>Commit changes</strong>. Если появился запрос на подтверждение, ещё раз нажмите <strong>Commit changes</strong>. После сборки сайта материал появится в галерее.</li>
+  </ol>
+  <div class="bar">
+    <a class="action" href="https://github.com/qqqqqqq993/burkomplekt-preview/upload/main/gallery" target="_blank" rel="noopener noreferrer">Загрузить на GitHub</a>
+    <a href="https://github.com/qqqqqqq993/burkomplekt-preview/tree/main/gallery" target="_blank" rel="noopener noreferrer">Файлы галереи</a>
+  </div>
+  <p class="note">JPEG, PNG, WebP, GIF, AVIF, MP4 или WebM. До 25 МБ на файл. Используйте разные имена для новых материалов. Файл с тем же именем заменит предыдущий.</p>
+  <p class="note">Файлы и история изменений общедоступны. Загружайте только материалы для публикации. Фото товара из каталога редактируется отдельно.</p>
+</section>
+<section>
+  <div class="bar"><h2>Файлы в галерее</h2><button type="button" id="refresh">Обновить список</button></div>
+  <div class="list" aria-live="polite"></div>
+</section>
+</main>
+<script type="module">
+// File names are published by GitHub Pages from the gallery folder.
+async function loadAlbum() {
+  const res = await fetch('gallery.json', {cache:'no-store'});
+  if (!res.ok) throw new Error('Галерея ещё не опубликована.');
+  const files = await res.json();
+  return files.filter(file => typeof file === 'string' && /^[^/\\]+\.(?:png|jpe?g|webp|gif|avif|mp4|webm)$/i.test(file)).map(name => {
+    const url = 'gallery/' + encodeURIComponent(name);
+    const title = name.replace(/\.[^.]+$/, '').replace(/_+/g,' ').trim() || 'Без названия';
+    return {url, name, title};
+  });
+}
+
+const list = document.querySelector('.list');
+const refresh = document.querySelector('#refresh');
+async function show() {
+  refresh.disabled = true;
+  list.textContent = 'Загружаем список…';
+  try {
+    const entries = await loadAlbum();
+    list.replaceChildren();
+    if (!entries.length) list.textContent = 'Дополнительных материалов пока нет.';
+    for (const {title,url} of entries) {
+      const row = document.createElement('div');
+      row.className = 'item';
+      const video = /\.(mp4|webm)$/i.test(url);
+      const media = document.createElement(video ? 'video' : 'img');
+      if (video) { media.preload='metadata'; media.muted=true; media.playsInline=true; }
+      else { media.alt=''; media.loading='lazy'; }
+      media.src=url+(video?'#t=0.1':'');
+      const info=document.createElement('div');
+      const caption=document.createElement('strong');
+      caption.textContent=title;
+      const link=document.createElement('a');
+      link.href='https://github.com/qqqqqqq993/burkomplekt-preview/blob/main/'+url;
+      link.target='_blank'; link.rel='noopener noreferrer';
+      link.textContent='Управлять файлом на GitHub';
+      info.append(caption,link);
+      row.append(media,info); list.append(row);
+    }
+  } catch {
+    list.textContent='Список пока недоступен. Проверьте публикацию на GitHub и обновите список через несколько минут.';
+  } finally { refresh.disabled = false; }
+}
+refresh.addEventListener('click',show);
+show();
+</script>
+</body>
+</html>

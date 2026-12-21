@@ -6,7 +6,7 @@
   <meta name="description" content="Демонстрационная версия каталога буровых ключей и хомутов.">
   <meta name="theme-color" content="#102547">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; media-src data: 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Буркомплект — демонстрационная версия</title>
 <style>
 :root {
@@ -569,7 +569,7 @@ function galleryPage(products, gallery) {
     seen.add(url);
     return true;
   }).map(item => ({ ...item, video: /\.(mp4|webm)$/i.test(item.url) }));
-  const isGuide = item => item.url === '/assets/razmer.mp4';
+  const isGuide = item => item.url === '/assets/razmer.mp4' || item.name === 'Как выбрать размер в карточке товара.mp4';
   const image = (item, lazy) => productImage({image: item.url}, lazy, item.alt || item.title);
   const preview = item => {
     if (!item.video) return image(item, true);
@@ -683,6 +683,27 @@ function markNav(key) {
 }
 
 
+// File names are published by GitHub Pages from the gallery folder.
+async function loadAlbum() {
+  const res = await fetch('gallery.json', {cache:'no-store'});
+  if (!res.ok) throw new Error('Галерея ещё не опубликована.');
+  const files = await res.json();
+  return files.filter(file => typeof file === 'string' && /^[^/\\]+\.(?:png|jpe?g|webp|gif|avif|mp4|webm)$/i.test(file)).map(name => {
+    const url = 'gallery/' + encodeURIComponent(name);
+    const title = name.replace(/\.[^.]+$/, '').replace(/_+/g,' ').trim() || 'Без названия';
+    return {url, name, title};
+  });
+}
+
+if (route[0] === 'gallery') {
+  try {
+    const entries = await loadAlbum();
+    for (const {url} of entries) offlinePhotos[url] = url;
+    gallery.splice(0, gallery.length, ...entries);
+  } catch {
+    // Keep the built-in tutorial available during deployment.
+  }
+}
 let title;
 if (route.length === 0) {
   home(products);
@@ -746,6 +767,7 @@ handleRequest(products);
         <a href="?page=%2Frecommendations%2F">Подбор и обслуживание</a>
         <a href="?page=%2Fdelivery%2F">Доставка</a>
         <a href="?page=%2Fcontacts%2F">Пример заявки</a>
+  <a href="admin.html">Управление галереей</a>
       </nav>
     </div>
   </footer>
