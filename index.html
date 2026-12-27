@@ -49,6 +49,7 @@ button { cursor: pointer; }
 .button--light { background: #12254166; color: var(--white); border-color: #92a1bb; }
 .button--light:hover { background: #23395a; border-color: var(--white); }
 .header-cta { min-height: 44px; padding-inline: 16px; white-space: nowrap; }
+.header-cta[aria-disabled="true"] { pointer-events:none; user-select:none; }
 .hero { position: relative; overflow: hidden; color: var(--white); background: #111f37; isolation: isolate; }
 .hero::before, .hero::after { position: absolute; z-index: -1; content: ""; inset: 0; }
 .hero::before { background: url("./hero.jpg") no-repeat right center / cover; }
@@ -223,7 +224,7 @@ body:has(.media-viewer[open]) { overflow: hidden; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 13px; }
 .dialog-notice { padding: 9px 11px; margin: 12px 0 0; background: #fff0e7; color: #81320e; border-radius: 5px; }
 .copy-status { margin: 8px 0 0; min-height: 1.2em; color: var(--muted); font-size: .87rem; }
-@media (max-width: 1110px) {
+@media (max-width: 1160px) {
   .header-layout { display: grid; min-height: 0; grid-template-columns: 1fr auto; column-gap: 9px; row-gap: 0; padding-top: 12px; }
   .site-nav { grid-row: 2; grid-column: 1/-1; justify-self: stretch; justify-content: space-between; min-height: 49px; }
   .site-nav a { min-height: 45px; }
@@ -236,7 +237,7 @@ body:has(.media-viewer[open]) { overflow: hidden; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .header-layout { gap: 16px; }
   .site-nav { gap: 10px; }
-  .header-layout { row-gap: 2px; }
+  .header-layout { row-gap: 2px; column-gap: 8px; }
   .advice-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 710px) {
@@ -280,6 +281,7 @@ body:has(.media-viewer[open]) { overflow: hidden; }
   .breadcrumb { margin-bottom: 18px; }
 }
 @media (max-width: 370px) {
+  .header-cta {padding-inline:7px; font-size:.78rem}
   .product-grid { grid-template-columns: 1fr; }
   .header-cta svg { display: none; }
   .wordmark { font-size: .99rem; }
@@ -859,12 +861,16 @@ function maxDestination(url) {
 
 function handleRequest(products, maxUrl) {
   const seller = document.querySelector('#open-seller');
+  const maxContact = document.querySelector('[data-max-contact]');
   seller.href = stores.avito;
   seller.hidden = Boolean(maxUrl);
   openMax.hidden = !maxUrl;
   if (maxUrl) {
     openMax.href = maxUrl;
-    document.querySelector('.header-cta span').textContent = 'Написать в MAX';
+    maxContact.removeAttribute('aria-disabled');
+    maxContact.href = maxUrl;
+    maxContact.target = '_blank';
+    maxContact.rel = 'noopener noreferrer';
   }
   dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
   document.addEventListener('click', (event) => {
@@ -941,7 +947,7 @@ handleRequest(products, maxDestination(maxUrl));
         <a href="?page=%2Fdelivery%2F" data-nav="delivery">Доставка</a>
         <a href="?page=%2Fcontacts%2F" data-nav="contacts">Как заказать</a>
       </nav>
-      <button class="button button--primary header-cta" type="button" data-request><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 11.5a7.7 7.7 0 0 1-7.8 7.6H5l1.5-3.1a7.5 7.5 0 0 1-2.1-5.2 7.8 7.8 0 0 1 15.6.7Z"/><path d="M8.2 11.5h7.6" stroke-linecap="round"/></svg><span>Связаться</span></button>
+      <a class="button button--primary header-cta" role="link" aria-disabled="true" data-max-contact><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 11.5a7.7 7.7 0 0 1-7.8 7.6H5l1.5-3.1a7.5 7.5 0 0 1-2.1-5.2 7.8 7.8 0 0 1 15.6.7Z"/><path d="M8.2 11.5h7.6" stroke-linecap="round"/></svg><span>Написать в MAX</span></a>
     </div>
   </header>
   <main id="main">
