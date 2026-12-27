@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#102547">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20fill%3D%22%23102547%22%20rx%3D%228%22%2F%3E%3Cpath%20fill%3D%22%23fa652a%22%20d%3D%22M20%203%2035%2011.5v17L20%2037%205%2028.5v-17Z%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%229%22%20fill%3D%22%23102547%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
   <title>Управление каталогом — БУРКОМПЛЕКТ</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <style>:root {
   color-scheme: light;
   --ink: #102547;
@@ -57,7 +58,7 @@ h3 { font-size: 1.05rem; line-height: 1.4; margin-bottom: .85rem; }
 .topbar-inner { justify-content: space-between; min-height: 4.65rem; }
 .topbar a, .header-button { color: var(--white); }
 .topbar :focus-visible { outline-color: #ff9771; }
-.wordmark { font-weight: 850; font-size: 1.07rem; letter-spacing: .075em; text-decoration: none; white-space: nowrap; }
+.wordmark { font-weight: 850; font-size: 1.25rem; letter-spacing: -.055em; text-decoration: none; white-space: nowrap; }
 .wordmark span { color: #ff875a; }
 .topbar-actions { gap: clamp(.55rem, 2vw, 1.25rem); font-size: .9rem; }
 .header-button { min-height: 2.5rem; border: 1px solid #72849f; border-radius: .35rem; padding: .35rem .7rem; background: transparent; }
@@ -119,9 +120,18 @@ textarea { min-height: 6rem; resize: vertical; }
 .sign-in .button { width: 100%; margin-top: 1rem; }
 .sign-in .notice { margin: 1rem 0 0; }
 
-.page-heading, .sidebar-title, .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.page-heading { margin-bottom: 1.5rem; }
-.page-heading .muted { margin-top: .35rem; }
+.publish-bar, .sidebar-title, .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.publish-bar { position: sticky; top: 0; z-index: 3; background: var(--canvas); padding-block: .85rem; }
+.publish-info { min-width: 0; overflow-wrap: anywhere; }
+.publish-bar .button { flex: none; }
+html { scroll-padding-top: 6rem; }
+#status[data-type="error"] { color: var(--danger); }
+#status[data-type="success"] { color: #15583b; }
+.market-links summary { color: var(--blue); cursor: pointer; font-weight: 650; }
+.market-links[open] summary { margin-bottom: .85rem; }
+.editor-foot { text-align: right; }
+.editor-heading, .sidebar-title { flex-wrap: wrap; }
+.editor-heading a { font-size: .92rem; font-weight: 600; }
 .views { display: flex; flex-wrap: wrap; gap: 1.25rem; border-bottom: 1px solid #c5d2e3; margin-bottom: 1.5rem; }
 .view-button { border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); min-height: 2.75rem; font-weight: 700; padding: .45rem .15rem; }
 .view-button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--orange); }
@@ -129,7 +139,16 @@ textarea { min-height: 6rem; resize: vertical; }
 .notice { padding: .7rem 1rem; margin-bottom: 1rem; background: #e4efff; border: 1px solid #c4d6ef; border-radius: .4rem; overflow-wrap: anywhere; }
 .notice[data-type="error"] { color: #781d1c; background: #fff0ef; border-color: #efc5c2; }
 
-.catalog-layout { display: grid; grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+.catalog-layout { display: grid; grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+#item-total { color: var(--muted); font-weight: 500; font-size: .95rem; }
+.product-option.has-cover { display: grid; align-content: center; grid-template-columns: 3.25rem 1fr; column-gap: .7rem; }
+.product-option.has-cover img { grid-row: span 2; align-self: center; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .35rem; background: var(--white); }
+.product-option.has-cover span { font-size: .92rem; line-height: 1.35; }
+.product-option.has-cover small { margin-top: .18rem; }
+@media (min-width: 761px) and (min-height: 580px) {
+  .product-sidebar { position: sticky; top: 5.3rem; }
+  .product-list { max-height: calc(100dvh - 16rem); }
+}
 .product-sidebar { padding: 1rem; }
 .sidebar-title { margin-bottom: 1rem; }
 .sidebar-title .button { padding-inline: .7rem; }
@@ -172,10 +191,6 @@ textarea { min-height: 6rem; resize: vertical; }
 .default-variant { max-width: 24rem; margin: .85rem 0 0; }
 .settings { max-width: 43rem; }
 .settings .field { margin-block: 1rem .75rem; }
-#publication .muted { margin: 12px 0; }
-#publication li { margin-bottom: 12px; }
-#publication ol { padding-left: 1.25rem; }
-#publication .button { text-decoration: none; }
 .media-row { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0,1fr) auto; gap: 1.2rem; align-items: center; }
 .media-row video, .media-row img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: var(--canvas); border-radius: .45rem; }
 .media-row label { display: grid; gap: .35rem; }
@@ -193,7 +208,10 @@ textarea { min-height: 6rem; resize: vertical; }
 @media (max-width: 490px) {
   .topbar-inner { align-items: flex-start; flex-direction: column; justify-content: center; gap: .4rem; padding-block: .65rem; }
   .topbar-actions { min-height: 2rem; }
-  .page-heading { align-items: flex-start; flex-direction: column; }
+  .publish-bar { gap: .5rem; font-size: .85rem; }
+  .publish-bar .button { padding-inline: .65rem; }
+  .publish-info { max-height: 5rem; overflow: auto; }
+  html { scroll-padding-top: 7rem; }
   .field-grid, .image-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .preview { margin-bottom: .75rem; max-width: 14rem; }
   .spec .danger { padding-inline: .3rem; }
@@ -235,9 +253,11 @@ const state = {
 }
 
 const builtins = {"/assets/avito-0-0.webp":"./avito-0-0.webp","/assets/avito-0-1.webp":"./avito-0-1.webp","/assets/avito-0-2.webp":"./avito-0-2.webp","/assets/avito-0-3.webp":"./avito-0-3.webp","/assets/avito-0-4.webp":"./avito-0-4.webp","/assets/avito-1-0.webp":"./avito-1-0.webp","/assets/avito-1-1.webp":"./avito-1-1.webp","/assets/avito-1-2.webp":"./avito-1-2.webp","/assets/avito-1-3.webp":"./avito-1-3.webp","/assets/avito-1-4.webp":"./avito-1-4.webp","/assets/avito-1-5.jpg":"./avito-1-5.jpg","/assets/avito-1-6.webp":"./avito-1-6.webp","/assets/avito-1-7.webp":"./avito-1-7.webp","/assets/avito-2-0.webp":"./avito-2-0.webp","/assets/avito-2-1.webp":"./avito-2-1.webp","/assets/avito-2-2.webp":"./avito-2-2.webp","/assets/avito-2-3.jpg":"./avito-2-3.jpg","/assets/avito-2-4.webp":"./avito-2-4.webp","/assets/avito-2-5.webp":"./avito-2-5.webp","/assets/avito-3-0.webp":"./avito-3-0.webp","/assets/avito-3-1.webp":"./avito-3-1.webp","/assets/avito-3-2.webp":"./avito-3-2.webp","/assets/avito-3-3.webp":"./avito-3-3.webp","/assets/avito-3-4.webp":"./avito-3-4.webp","/assets/avito-3-5.webp":"./avito-3-5.webp","/assets/avito-3-6.webp":"./avito-3-6.webp","/assets/avito-4-0.webp":"./avito-4-0.webp","/assets/avito-4-1.webp":"./avito-4-1.webp","/assets/avito-4-2.webp":"./avito-4-2.webp","/assets/avito-4-3.webp":"./avito-4-3.webp","/assets/avito-4-4.webp":"./avito-4-4.webp","/assets/avito-4-5.webp":"./avito-4-5.webp","/assets/avito-5-0.webp":"./avito-5-0.webp","/assets/avito-5-1.webp":"./avito-5-1.webp","/assets/avito-5-2.webp":"./avito-5-2.webp","/assets/avito-5-3.webp":"./avito-5-3.webp","/assets/hero.jpg":"./hero.jpg","/assets/ozon-7272453447.webp":"./ozon-7272453447.webp","/assets/ozon-8373504674.webp":"./ozon-8373504674.webp","/assets/ozon-8373726508.webp":"./ozon-8373726508.webp","/assets/ozon-8373898840.webp":"./ozon-8373898840.webp","/assets/ozon-8374056857.webp":"./ozon-8374056857.webp","/assets/ozon-8374310303.webp":"./ozon-8374310303.webp","/assets/ozon-8374595564.webp":"./ozon-8374595564.webp","/assets/ozon-8375652019.webp":"./ozon-8375652019.webp","/assets/razmer.jpg":"./razmer.jpg","/assets/razmer.mp4":"./razmer.mp4","/assets/segmenty-113-ozon.png":"./segmenty-113-ozon.png"};
+const fallback = {"products":[{"id":"klyuch-sharnirnyy-usilennyy","category":"klyuchi","name":"Усиленный шарнирный ключ для обсадных труб","description":"Ключ для обсадных труб НПВХ. Выберите наружный диаметр трубы, чтобы уточнить наличие и цену.","image":"/assets/avito-5-1.webp","alt":"Усиленный шарнирный ключ для обсадных труб","specs":{"Тип":"Шарнирный, усиленный","Материал трубы":"НПВХ"},"variants":[{"id":"90","ozon":"https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-90-mm-1837344589/","image":"/assets/ozon-7272453447.webp","label":"90 мм","specs":{"Диаметр трубы":"90 мм","Цена на Ozon":"3 212 ₽"}},{"id":"95","ozon":"https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-diametrom-95-mm-1837344375/","image":"/assets/ozon-7272453447.webp","label":"95 мм","specs":{"Диаметр трубы":"95 мм","Цена на Ozon":"2 171 ₽"}},{"id":"110","label":"110 мм","specs":{"Диаметр трубы":"110 мм"}},{"id":"113","ozon":"https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-113-mm-1837344539/","image":"/assets/ozon-7272453447.webp","label":"113 мм","specs":{"Диаметр трубы":"113 мм","Цена на Ozon":"2 165 ₽"}},{"id":"116","ozon":"https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-116-mm-1837344538/","image":"/assets/ozon-7272453447.webp","label":"116 мм","specs":{"Диаметр трубы":"116 мм","Цена на Ozon":"2 230 ₽"}},{"id":"125","label":"125 мм","specs":{"Диаметр трубы":"125 мм","Цена на Авито":"1 900 ₽"}},{"id":"129","ozon":"https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-129-mm-1837344588/","image":"/assets/ozon-7272453447.webp","label":"129 мм","specs":{"Диаметр трубы":"129 мм","Цена на Ozon":"2 461 ₽"}},{"id":"135","label":"135 мм","specs":{"Диаметр трубы":"135 мм"}}],"defaultVariant":"125","avito":"https://www.avito.ru/izhevsk/remont_i_stroitelstvo/klyuch_dlya_obsadnyh_125_mm_1410683161","photos":["/assets/avito-5-0.webp","/assets/avito-5-2.webp","/assets/avito-5-3.webp"]},{"id":"komplekt-segmentov-dlya-obsadnyh-trub","category":"klyuchi","name":"Комплект сегментов для обсадных труб","description":"Сменные зубчатые сегменты для обсадных труб. Выберите диаметр трубы.","image":"/assets/ozon-8374310303.webp","alt":"Зубчатые сегменты и крепёж комплекта для обсадных труб 113 мм","specs":{},"variants":[{"id":"90","ozon":"https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-diametrom-90-mm-3137515704/","image":"/assets/ozon-8373726508.webp","label":"90 мм","specs":{"Размер ключа":"90 мм","Цена на Ozon":"1 675 ₽"}},{"id":"95","ozon":"https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-diametrom-95-mm-3137935736/","image":"/assets/ozon-8373726508.webp","label":"95 мм","specs":{"Размер ключа":"95 мм","Цена на Ozon":"1 306 ₽"}},{"id":"110","ozon":"https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-diametrom-110-mm-3137604787/","image":"/assets/ozon-8373898840.webp","label":"110 мм","specs":{"Размер ключа":"110 мм","Цена на Ozon":"1 969 ₽"}},{"id":"113","ozon":"https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-113-mm-3137857668/","image":"/assets/ozon-8374310303.webp","label":"113 мм","specs":{"Тип":"Ключ","Размер ключа":"113 мм","Количество инструментов в наборе":"4 шт.","Длина":"113 мм","Цена на Ozon":"1 867 ₽"}},{"id":"116","ozon":"https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-diametrom-116-mm-3137710555/","image":"/assets/ozon-8374056857.webp","label":"116 мм","specs":{"Размер ключа":"116 мм","Цена на Ozon":"1 527 ₽"}},{"id":"170","ozon":"https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-plastikovyh-trub-170-mm-3138598025/","image":"/assets/ozon-8375652019.webp","label":"170 мм","specs":{"Размер ключа":"170 мм","Материал трубы":"Пластик","Цена на Ozon":"2 704 ₽"}},{"id":"200","label":"200 мм","specs":{"Размер ключа":"200 мм"}}],"defaultVariant":"113"},{"id":"homut-truboderzhatel-125","category":"homuty","name":"Хомут-трубодержатель 125 мм","description":"Для удержания обсадных труб из НПВХ диаметром 125 мм.","image":"/assets/ozon-8373504674.webp","alt":"Хомут-трубодержатель 125 мм","specs":{"Наружный диаметр трубы":"125 мм","Материал трубы":"НПВХ","Цена на Ozon":"8 427 ₽"},"ozon":"https://www.ozon.ru/product/homut-truboderzhatel-dlya-obsadnyh-trub-npvh-diametrom-125-3137395034/"},{"id":"vrashchatel-odnomotornyy","category":"vrashchateli","name":"Одномоторный гидравлический вращатель","description":"Для бурения с промывкой и работы со шнеком. Гидромотор приобретается отдельно.","image":"/assets/avito-0-1.webp","alt":"Одномоторный гидравлический вращатель","specs":{"Цена на Авито":"76 000 ₽","Крутящий момент":"до 1 400 Н·м","Частота вращения":"до 230 об/мин","Поток масла":"до 60 л/мин","Передаточное отношение":"1:2,7","Габариты (Ш × Д × В)":"380 × 330 × 400 мм без переходного фланца","Масса":"62 кг","Крепёжная площадка":"298 × 256 мм","От основания до оси":"196 мм","Гидромотор":"Не входит в цену"},"avito":"https://www.avito.ru/izhevsk/oborudovanie_dlya_biznesa/gidravlicheskiy_burovoy_odnomotornyy_vraschatel_5026244101","photos":["/assets/avito-0-0.webp","/assets/avito-0-2.webp","/assets/avito-0-3.webp","/assets/avito-0-4.webp"]},{"id":"stol-so-shtorkami","category":"homuty","name":"Буровой стол со шторками","description":"Трубодержатель с откидными шторками. Удерживает колонну труб и помогает центрировать буровую трубу.","image":"/assets/avito-1-1.webp","alt":"Буровой стол со шторками","specs":{"Цена на Авито":"29 800 ₽","Базовый диаметр обсадной трубы":"125 мм","Сменные сегменты":"90, 95, 110 и 116 мм, продаются отдельно","Крепление к мачте":"Болтовое или сварное","Кронштейн":"320 × 200 мм","От основания до центра трубы":"195 мм","Габариты (Ш × Д × В)":"320 × 360 × 200 мм","Масса":"28 кг"},"avito":"https://www.avito.ru/izhevsk/remont_i_stroitelstvo/stol_burovoy-truboderzhatel_so_shtorkami_4866128869","photos":["/assets/avito-1-0.webp","/assets/avito-1-2.webp","/assets/avito-1-3.webp","/assets/avito-1-4.webp","/assets/avito-1-5.jpg","/assets/avito-1-6.webp","/assets/avito-1-7.webp"]},{"id":"homut-truboderzhatel-200","category":"homuty","name":"Хомут-трубодержатель 200 мм","description":"Для удержания пластиковых обсадных труб диаметром 200 мм.","image":"/assets/ozon-8374595564.webp","alt":"Хомут-трубодержатель 200 мм","specs":{"Наружный диаметр трубы":"200 мм","Материал трубы":"Пластик","Цена на Ozon":"13 807 ₽"},"ozon":"https://www.ozon.ru/product/homut-truboderzhatel-dlya-obsadnyh-plastikovyh-trub-200-mm-3138009121/"},{"id":"stol-so-smennymi-segmentami","category":"homuty","name":"Буровой стол со сменными сегментами","description":"Стол-трубодержатель для обсадных труб НПВХ. Съёмный центратор подбирают под диаметр буровой трубы ТБСУ.","image":"/assets/avito-2-1.webp","alt":"Буровой стол со сменными сегментами","specs":{"Цена на Авито":"26 800 ₽","Базовый диаметр обсадной трубы":"125 мм","Центратор":"Съёмный, для труб ТБСУ","Крепёж сегментов":"Винты М10","Откидной болт":"Ø 20 мм","Крепление к мачте":"Болтовое или сварное","Масса в сборе":"18 кг","Сегменты для других диаметров":"Приобретаются отдельно"},"avito":"https://www.avito.ru/izhevsk/remont_i_stroitelstvo/stol_burovoy-truboderzhatel_so_smennym_segmentami_4258518846","photos":["/assets/avito-2-0.webp","/assets/avito-2-2.webp","/assets/avito-2-3.jpg","/assets/avito-2-4.webp","/assets/avito-2-5.webp"]},{"id":"vrashchatel-dvuhmotornyy","category":"vrashchateli","name":"Двухмоторный буровой вращатель","description":"Откидной вращатель с усиленным шарниром и кронштейном крепления. Гидромоторы приобретаются отдельно.","image":"/assets/avito-4-1.webp","alt":"Двухмоторный буровой вращатель","specs":{"Цена на Авито":"79 000 ₽","Крутящий момент":"до 2 500 Н·м","Частота вращения":"до 250 об/мин","Гидромоторы":"МГП или MS, не входят в цену","В комплекте":"Кронштейн, сменные манжеты вертлюга, сальники редуктора и пожарная муфта 50 мм","Дополнительно":"Хомут-трубодержатель для труб 90–125 мм, до 160 мм под заказ"},"avito":"https://www.avito.ru/izhevsk/remont_i_stroitelstvo/burovoy_dvuhmotornyy_vraschatel_1890078481","photos":["/assets/avito-4-0.webp","/assets/avito-4-2.webp","/assets/avito-4-3.webp","/assets/avito-4-4.webp","/assets/avito-4-5.webp"]},{"id":"vrashchatel-otkidnoy","category":"vrashchateli","name":"Откидной буровой вращатель","description":"Кронштейн с фланцем для установки гидромотора и вертлюга. На место откинутого узла можно поставить трубодержатель.","image":"/assets/avito-3-1.webp","alt":"Откидной буровой вращатель","specs":{"Цена на Авито":"24 800 ₽","Тип гидромотора":"МГП, OMT и другие","Толщина металла":"10 мм","Пальцы крепления":"2 шт. диаметром 23 мм","Крепление фланца":"6 отверстий М10, болты в комплекте","Масса":"24 кг","Трубодержатель":"Приобретается отдельно"},"avito":"https://www.avito.ru/izhevsk/remont_i_stroitelstvo/burovoy_otkidnoy_vraschatel_4161925370","photos":["/assets/avito-3-0.webp","/assets/avito-3-2.webp","/assets/avito-3-3.webp","/assets/avito-3-4.webp","/assets/avito-3-5.webp","/assets/avito-3-6.webp"]}],"maxUrl":"","gallery":[{"url":"/assets/razmer.mp4","title":"Как выбрать размер в карточке товара"}]};
 let fileMap = Object.create(null);
 function photoUrl(src) {
   if(typeof src !== 'string') return '';
+  if(src.startsWith('/media/') && localMedia.has(src)) return reviewMedia(src);
   if(/^\/assets\/[a-z0-9._-]+\.(?:avif|gif|jpe?g|png|webp|mp4)$/i.test(src)) return builtins[src] || '';
   if(/^\/media\/[a-f0-9]{32}\.(?:avif|gif|jpe?g|png|webp)$/i.test(src) &&
     /^data:image\/(?:jpeg|png|webp|avif|gif);base64,/i.test(fileMap[src]||'')) return fileMap[src];
@@ -257,54 +277,117 @@ async function fetchProducts(){
   return {products:result.products,maxUrl:result.maxUrl||''};
 }
 
-let draft;
-let exported = false;
-async function loadPublished() {
-  draft = await fetchProducts();
-  draft.gallery = [];
-  return draft;
+// Changes in the review copy belong only to the current browser.
+const localMedia = new Map()
+const objectURLs = new Map()
+const inReview = () => typeof indexedDB !== 'undefined' && location.protocol !== 'file:'
+async function withStore(mode, action) {
+  if (!inReview()) throw new Error('Включите хранение данных в браузере, чтобы сохранить правки.')
+  const db = await new Promise((resolve, reject) => {
+    const open = indexedDB.open('burkomplekt-review-v1', 1)
+    open.onupgradeneeded = () => open.result.createObjectStore('review')
+    open.onsuccess = () => resolve(open.result)
+    open.onerror = () => reject(new Error('Браузер не разрешил сохранять данные.'))
+  })
+  try {
+    return await new Promise((resolve,reject) => {
+      const tx = db.transaction('review', mode)
+      const op = action(tx.objectStore('review'))
+      tx.oncomplete = () => resolve(op.result)
+      tx.onabort = () => reject(new Error('Не удалось сохранить изменения. Проверьте свободное место в браузере.'))
+    })
+  } finally { db.close() }
 }
-function savePublication(products,maxUrl) {
-  const files = Object.create(null);
-  for (const product of products) {
-    for(const src of [product.image,...(product.photos||[]),...(product.variants||[]).map(v=>v.image)]) {
-      if (!src?.startsWith('/media/')) continue;
-      if (!photoUrl(src)) throw Error('Не найдено фото. Загрузите его ещё раз.');
-      files[src]=fileMap[src];
-    }
+function reviewMedia(url) {
+  const blob = localMedia.get(url)
+  if (!blob) return ''
+  if (!objectURLs.has(url)) objectURLs.set(url, URL.createObjectURL(blob))
+  return objectURLs.get(url)
+}
+async function loadReview(withGallery) {
+  if (location.protocol === 'file:') return structuredClone(fallback)
+  let saved
+  if (inReview()) {
+    try { saved = await withStore('readonly', store => store.get('catalog')) } catch {}
   }
-  const blob = new Blob([JSON.stringify({products,maxUrl,files})], {type:'application/json'});
-  if(blob.size > 25*1024*1024) throw Error('Файл больше 25 МБ. Уменьшите размер загружаемых фотографий.');
-  const anchor = document.createElement('a');
-  anchor.href = URL.createObjectURL(blob);
-  anchor.download = 'products.json';
-  anchor.click();
-  setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
-  draft={products,maxUrl,gallery:[]};
-  exported = true;
-  setView('publish');
+  if (saved && Array.isArray(saved.products) && Array.isArray(saved.gallery)) {
+    for (const [url,blob] of saved.media || []) localMedia.set(url,blob)
+    if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+      const reset = document.getElementById('reset-review')
+      if (reset) reset.hidden = false
+    }
+    return saved
+  }
+  let base
+  try { base = await fetchProducts() } catch { base = structuredClone(fallback) }
+  base.gallery = structuredClone(fallback.gallery)
+  if (withGallery) {
+    try {
+      const gallery = await loadAlbum()
+      if (gallery.length) base.gallery = gallery
+    } catch {}
+  }
+  return base
 }
-async function attachPhoto(body) {
-  const ext = Object.keys(imageTypes).find(k=>imageTypes[k]===body.type);
-  if(!ext) throw Error('Неизвестный формат файла.');
-  const url='/media/'+crypto.randomUUID().replaceAll('-','')+'.'+ext;
-  const src='data:'+body.type+';base64,'+body.data;
-  const sample=new Image();
-  sample.src=src;
-  await sample.decode().catch(()=>{throw Error('Не удалось открыть изображение.')});
-  fileMap[url]=src;
-  return {url};
+
+// The gallery manifest contains the names of the published files.
+async function loadAlbum() {
+  const res = await fetch('gallery.json', {cache:'no-store'});
+  if (!res.ok) throw new Error('Галерея ещё не опубликована.');
+  const files = await res.json();
+  return files.filter(file => typeof file === 'string' && /^[^/\\]+\.(?:png|jpe?g|webp|gif|avif|mp4|webm)$/i.test(file)).map(name => {
+    const url = 'gallery/' + encodeURIComponent(name);
+    const title = name.replace(/\.[^.]+$/, '').replace(/_+/g,' ').trim() || 'Без названия';
+    return {url, name, title};
+  });
 }
+
+async function saveReview(products,maxUrl,gallery) {
+  const urls = new Set(gallery.map(item=>item.url))
+  for (const item of products) {
+    urls.add(item.image)
+    for (const url of item.photos || []) urls.add(url)
+    for (const size of item.variants || []) urls.add(size.image)
+  }
+  const media = new Map([...localMedia].filter(([url]) => urls.has(url)))
+  await withStore('readwrite',store => store.put({products,maxUrl,gallery,media},'catalog'))
+  get('reset-review').hidden = false
+}
+async function addReviewMedia(file,type) {
+  const ext = type.startsWith('video/') ? type.slice(6) : Object.keys(imageTypes).find(k=>imageTypes[k]===type)
+  const url = '/media/' + crypto.randomUUID().replaceAll('-','') + '.' + ext
+  const blob = file.slice(0,file.size,type)
+  if (type.startsWith('image/')) {
+    const link = URL.createObjectURL(blob)
+    try {
+      const image = new Image()
+      image.src = link
+      await image.decode()
+    } catch { throw Error('Не удалось открыть фотографию. Выберите другой файл.') }
+    finally { URL.revokeObjectURL(link) }
+  }
+  localMedia.set(url,blob)
+  return {url}
+}
+get('reset-review').addEventListener('click', async () => {
+  if (state.uploading || state.saving || !window.confirm('Удалить все ваши пробные правки в этом браузере и вернуть исходный каталог?')) return
+  try {
+    await withStore('readwrite',store=>store.delete('catalog'))
+    state.dirty = false
+    location.reload()
+  } catch (error) { showNotice(error.message,'error') }
+})
 
 function showNotice(message = '', type = '', id = 'status') {
   const notice = get(id)
   notice.dataset.type = type
   notice.textContent = message
   notice.hidden = !message
+  if (id === 'status') get('draft-status').hidden = Boolean(message)
 }
 
 function setView(view) {
-  for (const [tab, panel] of [['catalog','products'],['gallery','gallery'],['max','settings'],['publish','publication']]) {
+  for (const [tab, panel] of [['catalog','products'],['gallery','gallery'],['max','settings']]) {
     get(tab + '-view').setAttribute('aria-pressed', String(view === tab))
     get(panel).hidden = view !== tab
   }
@@ -316,10 +399,11 @@ function setView(view) {
 
 function updateSaveStatus() {
   get('save').disabled = !state.dirty || state.saving || state.uploading
-  get('save').textContent = state.saving ? 'Сохраняем…' : 'Скачать изменения'
-  get('draft-status').textContent = state.dirty ? 'Есть несохранённые изменения' : (exported?'Файл скачан. Подтвердите публикацию на GitHub.':'Открыта опубликованная версия')
-  get('logout').disabled = state.saving || state.uploading
-  
+  get('save').textContent = state.saving ? 'Публикуем…' : 'Опубликовать'
+  get('draft-status').textContent = state.dirty ? 'Есть неопубликованные изменения' : 'Каталог готов к просмотру'
+  get('open-product').hidden = state.dirty || !currentProduct()
+  get('reset-review').disabled = state.saving || state.uploading
+  get('choose-media').disabled = state.uploading || state.gallery.length >= 100
   get('choose-photo').disabled = state.uploading
 }
 
@@ -357,12 +441,25 @@ function renderList() {
     button.dataset.id = product.id
     title.textContent = name
     subtitle.textContent = category
+    const cover = product.image || product.photos?.[0] || product.variants?.find(v => v.image)?.image
+    if (cover) {
+      const thumb = document.createElement('img')
+      thumb.src = photoUrl(cover)
+      thumb.alt = ''
+      thumb.loading = 'lazy'
+      button.append(thumb)
+      button.className += ' has-cover'
+    }
     button.append(title, subtitle)
-    button.addEventListener('click', () => selectProduct(product.id))
+    button.addEventListener('click', () => {
+      selectProduct(product.id)
+      if (window.matchMedia?.('(max-width:760px)').matches) get('product-form').scrollIntoView?.({block:'start'})
+    })
     item.append(button)
     list.append(item)
   }
   get('empty-list').hidden = list.childElementCount > 0
+  get('item-total').textContent = String(list.childElementCount)
   updateListSelection()
 }
 
@@ -526,6 +623,20 @@ function renderVariant(product, variant) {
   })
   controls.append(field, remove)
 
+  const priceField = document.createElement('label')
+  priceField.className = 'field'
+  priceField.textContent = 'Цена этого размера, ₽'
+  const price = document.createElement('input')
+  price.id = 'variant-price-' + variant.id
+  price.inputMode = 'numeric'
+  price.maxLength = 15
+  price.placeholder = 'Как у товара'
+  price.value = variant.price ?? ''
+  price.addEventListener('input', () => {
+    variant.price = price.value
+    markChanged()
+  })
+  priceField.append(price)
   const specsTitle = document.createElement('h4')
   specsTitle.textContent = 'Характеристики типоразмера'
   const specs = document.createElement('div')
@@ -581,7 +692,7 @@ function renderVariant(product, variant) {
   })
   refresh()
   row.append(preview,change,clear,file)
-  body.append(controls,store,row,specsTitle,specs,addButton)
+  body.append(controls,priceField,row,specsTitle,specs,addButton,store)
   details.append(summary, body)
   return details
 }
@@ -597,6 +708,11 @@ function renderEditor() {
   get('product-form').hidden = !product
   if (!product) return
 
+  get('current-title').textContent = product.name.trim() ? 'Карточка товара' : 'Новый товар'
+  get('open-product').hidden = state.dirty
+  get('open-product').href = './?page=' + encodeURIComponent('/product/' + product.id + '/')
+  get('market-links').open = false
+  get('product-price').value = product.price ?? ''
   get('product-name').value = product.name
   get('category').value = product.category
   get('description').value = product.description
@@ -630,9 +746,9 @@ function updateMaxPreview() {
 }
 
 async function openWorkspace() {
-  const catalog = await loadPublished()
+  const catalog = await loadReview(true)
   state.gallery = catalog.gallery ?? [{url:'/assets/razmer.mp4', title:'Как выбрать размер в карточке товара'}]
-
+  renderGallery()
   const editableSpecs = specs => Object.entries(specs || {}).map(([label, value]) => ({label, value}))
   state.products = catalog.products.map(product => ({
     ...product,
@@ -659,6 +775,7 @@ function productValidationError(product, message, fieldId) {
   selectProduct(product.id)
   renderList()
   const field = get(fieldId)
+  if (fieldId === 'ozon-link' || fieldId === 'avito-link') get('market-links').open = true
   const variant = field.closest('details')
   if (variant) variant.open = true
   const focusTarget = field.querySelector('input') || field
@@ -679,6 +796,12 @@ function serializeSpecs(specs) {
     entries.push([label, value])
   }
   return Object.fromEntries(entries)
+}
+
+function readPrice(value) {
+  const digits = String(value ?? '').replace(/\s/g, '').replace(/₽$/, '')
+  if (!digits) return undefined
+  return /^[0-9]{1,12}$/.test(digits) && Number(digits) > 0 ? Number(digits) : null
 }
 
 async function saveDraft() {
@@ -720,7 +843,13 @@ async function saveDraft() {
       productValidationError(product, `Для товара «${name}» укажите название и значение каждой характеристики. Названия должны быть уникальными.`, 'specs')
       return
     }
-    const { variants, defaultVariant, ...fields } = product
+    const { variants, defaultVariant, price, ...fields } = product
+    const sitePrice = readPrice(price)
+    if (sitePrice === null) {
+      productValidationError(product, 'Укажите цену в целых рублях или оставьте поле пустым.', 'product-price')
+      return
+    }
+    if (sitePrice !== undefined) fields.price = sitePrice
     const sizes = []
     for (const variant of variants) {
       const label = variant.label.trim()
@@ -737,7 +866,14 @@ async function saveDraft() {
         productValidationError(product, `Для типоразмера «${label}» укажите название и значение каждой характеристики. Названия должны быть уникальными.`, `variant-specs-${variant.id}`)
         return
       }
-      sizes.push({ ...variant, label, specs: variantSpecs })
+      const {price: sizePrice, ...sizeFields} = variant
+      const amount = readPrice(sizePrice)
+      if (amount === null) {
+        productValidationError(product, 'Укажите цену размера в целых рублях или оставьте поле пустым.', 'variant-price-' + variant.id)
+        return
+      }
+      if (amount !== undefined) sizeFields.price = amount
+      sizes.push({ ...sizeFields, label, specs: variantSpecs })
     }
     products.push({
       ...fields,
@@ -753,11 +889,12 @@ async function saveDraft() {
   const revision = state.revision
   state.saving = true
   updateSaveStatus()
-  showNotice('Сохраняем каталог…')
+  showNotice('Публикуем изменения…')
   try {
-    savePublication(products,maxUrl)
+    await saveReview(products,maxUrl,state.gallery)
     if (revision === state.revision) state.dirty = false
-    showNotice(state.dirty ? 'Каталог обновлён. Последние правки нужно сохранить отдельно.' : 'Файл подготовлен. Загрузите его на GitHub, чтобы опубликовать изменения.')
+    if (!state.dirty) get('current-title').textContent = 'Карточка товара'
+    showNotice(state.dirty ? 'Остались новые правки. Нажмите «Опубликовать» ещё раз.' : 'Готово. Изменения видны в этом браузере.', 'success')
   } catch (error) {
     showNotice(error.message, 'error')
   } finally {
@@ -766,6 +903,42 @@ async function saveDraft() {
   }
 }
 
+function renderGallery() {
+  const list = get('media-list')
+  list.replaceChildren()
+  state.gallery.forEach((item, index) => {
+    const row = document.createElement('div')
+    row.className = 'editor-section media-row'
+    const video = /\.(mp4|webm)$/i.test(item.url)
+    const asset = document.createElement(video ? 'video' : 'img')
+    if (video) {
+      asset.controls = true
+      asset.playsInline = true
+      asset.preload = 'metadata'
+    } else asset.alt = ''
+    asset.src = photoUrl(item.url)
+    const label = document.createElement('label')
+    label.textContent = video ? 'Подпись к видео' : 'Подпись к фото'
+    const field = document.createElement('input')
+    field.maxLength = 160
+    field.value = item.title
+    field.addEventListener('input', () => { item.title = field.value; markChanged() })
+    label.append(field)
+    const remove = document.createElement('button')
+    remove.type = 'button'
+    remove.className = 'button danger'
+    remove.textContent = 'Убрать из галереи'
+    remove.addEventListener('click', () => {
+      if (!window.confirm(`Убрать «${item.title}» из галереи?`)) return
+      state.gallery.splice(index, 1)
+      renderGallery()
+      markChanged()
+      get('choose-media').focus()
+    })
+    row.append(asset, label, remove)
+    list.append(row)
+  })
+}
 
 async function uploadFile(file, gallery = false, extra = false, variant = null) {
   const product = gallery ? null : currentProduct()
@@ -784,20 +957,20 @@ async function uploadFile(file, gallery = false, extra = false, variant = null) 
   if (product) renderImage(product)
   showNotice(video ? 'Загружаем видео…' : 'Загружаем фотографию…')
   try {
-    const data = video ? null : await new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.addEventListener('load', () => resolve(reader.result.split(',')[1]))
-      reader.addEventListener('error', () => reject(new Error('Не удалось прочитать файл.')))
-      reader.readAsDataURL(file)
-    })
-    const body = video ? file.slice(0, file.size, mime) : { name: file.name, type: mime, data }
-    const { url } = await attachPhoto(body)
-    if (state.products.includes(product)) {
+    const {url} = await addReviewMedia(file,mime)
+    if (gallery) {
+      state.gallery.unshift({url, title:file.name.replace(/\.[^.]+$/, '').slice(0,160)})
+      renderGallery()
+      markChanged()
+      get('media-list').children[0].querySelector('input').focus()
+      showNotice('Проверьте подпись и нажмите «Опубликовать».')
+    } else if (state.products.includes(product)) {
       if (variant) variant.image = url
       else if (extra) (product.photos ||= []).push(url)
       else product.image = url
+      renderList()
       markChanged()
-      showNotice('Фото добавлено в редактор. Скачайте изменения и подтвердите публикацию.')
+      showNotice('Фото загружено. Нажмите «Опубликовать».')
     } else {
       showNotice()
     }
@@ -812,10 +985,13 @@ async function uploadFile(file, gallery = false, extra = false, variant = null) 
 
 
 get('catalog-view').addEventListener('click', () => setView('catalog'))
-get('publish-view').addEventListener('click', () => setView('publish'))
-get('export-data').addEventListener('click',()=>{if(state.dirty) return saveDraft(); try{savePublication(draft.products,draft.maxUrl)} catch(error){showNotice(error.message,'error')}})
 get('gallery-view').addEventListener('click', () => setView('gallery'))
-
+get('choose-media').addEventListener('click', () => get('media-file').click())
+get('media-file').addEventListener('change', event => {
+  const file = event.target.files[0]
+  event.target.value = ''
+  return uploadFile(file, true)
+})
 get('max-view').addEventListener('click', () => setView('max'))
 get('save').addEventListener('click', saveDraft)
 get('search').addEventListener('input', renderList)
@@ -846,7 +1022,7 @@ get('add-product').addEventListener('click', () => {
 
 get('delete-product').addEventListener('click', () => {
   const product = currentProduct()
-  if (!product || !window.confirm(`Удалить «${product.name.trim() || 'Новый товар'}» из каталога?`)) return
+  if (!product || !window.confirm(`Убрать «${product.name.trim() || 'Новый товар'}»? Изменение вступит в силу после публикации.`)) return
   const index = state.products.indexOf(product)
   state.products.splice(index, 1)
   const next = state.products[index] || state.products[index - 1]
@@ -858,6 +1034,7 @@ get('delete-product').addEventListener('click', () => {
 
 for (const [id, key] of Object.entries({
   'product-name': 'name',
+  'product-price': 'price',
   category: 'category',
   description: 'description',
   'avito-link': 'avito',
@@ -911,12 +1088,13 @@ get('more-file').addEventListener('change', event => {
 get('image-file').addEventListener('change', event => {
   const file = event.target.files[0]
   event.target.value = ''
-  uploadFile(file)
+  return uploadFile(file)
 })
 get('remove-photo').addEventListener('click', () => {
   const product = currentProduct()
   if (!product) return
   product.image = ''
+  renderList()
   markChanged()
   renderImage(product)
   get('choose-photo').focus()
@@ -940,10 +1118,10 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="wordmark" href="?page=%2F" aria-label="Буркомплект, главная"><span>БУР</span>КОМПЛЕКТ</a>
+      <a class="wordmark" href="./?page=%2F" aria-label="Буркомплект, главная">БУР<span>КОМПЛЕКТ</span></a>
       <div class="topbar-actions">
-        <a href="?page=%2Fcatalog%2F">Открыть каталог</a>
-        <button id="logout" class="header-button" type="button" hidden>Выйти</button>
+        <a href="./?page=%2Fcatalog%2F" target="_blank" rel="noopener">Открыть каталог</a>
+        <button id="reset-review" class="header-button" type="button" hidden>Сбросить правки</button>
       </div>
     </div>
   </header>
@@ -953,26 +1131,25 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
 
     
 <section id="workspace" aria-labelledby="page-title" hidden>
-      <div class="page-heading">
-        <div>
-          <h1 id="page-title">Управление каталогом</h1>
-          <p id="draft-status" class="muted">Каталог сохранён</p>
+      <h1 id="page-title">Управление каталогом</h1>
+      <p class="muted hint">В режиме согласования изменения видны только в этом браузере.</p><div class="publish-bar">
+        <div class="publish-info">
+          <p id="draft-status" class="muted">Каталог опубликован</p>
+          <p id="status" role="status" aria-live="polite" hidden></p>
         </div>
-        <button id="save" class="button primary" type="button" disabled>Скачать изменения</button>
+        <button id="save" class="button primary" type="button" disabled>Опубликовать</button>
       </div>
-      <p class="muted">Правки сохраняются в файл на вашем устройстве. Для публикации нужен доступ к репозиторию сайта на GitHub.</p><nav class="views" aria-label="Разделы панели управления">
+      <nav class="views" aria-label="Разделы панели управления">
         <button class="view-button" id="catalog-view" type="button" aria-pressed="true" aria-controls="products">Товары</button>
         <button class="view-button" id="gallery-view" type="button" aria-pressed="false" aria-controls="gallery">Фото и видео</button>
         <button class="view-button" id="max-view" type="button" aria-pressed="false" aria-controls="settings">Заявки в MAX</button>
-        <button class="view-button" id="publish-view" type="button" aria-pressed="false" aria-controls="publication">Публикация</button>
       </nav>
-      <p id="status" class="notice" role="status" aria-live="polite" hidden></p>
 
       <div id="products" class="catalog-layout">
         <aside class="panel product-sidebar" aria-labelledby="list-title">
           <div class="sidebar-title">
-            <h2 id="list-title">Все товары</h2>
-            <button id="add-product" class="button outline" type="button">Добавить</button>
+            <h2 id="list-title">Товары <span id="item-total"></span></h2>
+            <button id="add-product" class="button outline" type="button">Добавить товар</button>
           </div>
           <label class="visually-hidden" for="search">Поиск по товарам</label>
           <input id="search" type="search" placeholder="Поиск по названию" autocomplete="off">
@@ -987,8 +1164,8 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
           </div>
           <form id="product-form" hidden>
             <div class="editor-heading">
-              <h2>Карточка товара</h2>
-              <button id="delete-product" class="danger button" type="button">Удалить товар</button>
+              <h2 id="current-title">Карточка товара</h2>
+              <a id="open-product" href="./?page=%2Fcatalog%2F" target="_blank" rel="noopener" hidden>Открыть на сайте ↗</a>
             </div>
             <div class="field-grid">
               <div class="field">
@@ -1005,17 +1182,13 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
               </div>
             </div>
             <div class="field">
+              <label for="product-price">Цена на сайте, ₽</label>
+              <input id="product-price" type="text" inputmode="numeric" maxlength="15" placeholder="Например, 2500" aria-describedby="price-help">
+              <p class="muted hint" id="price-help">Если оставить поле пустым, покупатель увидит цены с торговых площадок или «Цена по запросу».</p>
+            </div>
+            <div class="field">
               <label for="description">Описание</label>
               <textarea id="description" rows="4" maxlength="2000"></textarea>
-            </div>
-            <div class="field">
-              <label for="avito-link">Ссылка на объявление Авито</label>
-              <input id="avito-link" type="url" maxlength="400" placeholder="https://www.avito.ru/…">
-            </div>
-            <div class="field">
-              <label for="ozon-link">Ссылка на товар на Ozon</label>
-              <input id="ozon-link" type="url" maxlength="400" placeholder="https://www.ozon.ru/product/…">
-              <p class="muted hint">Если у каждого размера своя ссылка на Ozon, добавьте её в «Типоразмеры». Для цены заполните характеристику «Цена на Ozon» или «Цена на Авито» у товара или нужного размера.</p>
             </div>
             <div class="editor-section">
               <h3>Фотография товара</h3>
@@ -1059,6 +1232,21 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
                 <select id="default-variant"></select>
               </div>
             </div>
+            <details class="market-links editor-section" id="market-links">
+              <summary>Авито и Ozon · необязательно</summary>
+            <div class="field">
+              <label for="avito-link">Ссылка на объявление Авито</label>
+              <input id="avito-link" type="url" maxlength="400" placeholder="https://www.avito.ru/…">
+            </div>
+            <div class="field">
+              <label for="ozon-link">Ссылка на товар на Ozon</label>
+              <input id="ozon-link" type="url" maxlength="400" placeholder="https://www.ozon.ru/product/…">
+              <p class="muted hint">Цены площадок можно указать в характеристиках «Цена на Ozon» и «Цена на Авито».</p>
+            </div>
+            </details>
+            <div class="editor-section editor-foot">
+              <button id="delete-product" class="danger button" type="button">Удалить товар</button>
+            </div>
           </form>
         </section>
       </div>
@@ -1066,33 +1254,19 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
       <section id="gallery" class="panel editor" aria-labelledby="gallery-title" hidden>
         <div class="editor-heading">
           <h2 id="gallery-title">Фото и видео</h2>
-          <a href="?page=%2Fgallery%2F" target="_blank" rel="noopener">Открыть галерею</a>
+          <a href="./?page=%2Fgallery%2F" target="_blank" rel="noopener">Открыть галерею</a>
         </div>
-        <p>Фотографии из карточек появляются в галерее автоматически. Дополнительные материалы загружаются в папку галереи на GitHub. Название файла станет подписью под фото или видео.</p>
-<div class="image-actions">
-  <a class="button primary" href="https://github.com/qqqqqqq993/burkomplekt-preview/upload/main/gallery" target="_blank" rel="noopener noreferrer">Добавить фото или видео ↗</a>
-  <a class="button outline" href="https://github.com/qqqqqqq993/burkomplekt-preview/tree/main/gallery" target="_blank" rel="noopener noreferrer">Управлять файлами ↗</a>
-</div>
-<p class="muted">Выберите <strong>Choose your files</strong>, добавьте файлы до 25 МБ каждый и подтвердите кнопкой <strong>Commit changes</strong>. Файл с совпадающим именем заменит прежний.</p>
-<div id="media-list"></div>
-</section>
-<section id="publication" class="panel editor" aria-labelledby="publish-title" hidden><h2 id="publish-title">Публикация на GitHub Pages</h2>
-<p>Правки в редакторе видны только вам. Опубликовать их может владелец сайта или редактор с правом записи на GitHub.</p>
-<ol>
-  <li>Нажмите «Скачать изменения». Один файл <strong>products.json</strong> содержит товары, размеры, загруженные фото и ссылку MAX.</li>
-  <li>Перейдите по кнопке ниже, войдите на GitHub и нажмите <strong>Choose your files</strong>. Выберите скачанный файл. Если браузер добавил к имени номер, верните имя <strong>products.json</strong>.</li>
-  <li>Проверьте имя файла и нажмите <strong>Commit changes</strong>. Дождитесь публикации и откройте каталог. Обновите редактор перед следующей правкой.</li>
-</ol>
-<div class="image-actions">
-  <button type="button" class="button outline" id="export-data">Скачать ещё раз</button>
-  <a class="button primary" href="https://github.com/qqqqqqq993/burkomplekt-preview/upload/main" rel="noopener noreferrer" target="_blank">Опубликовать через GitHub ↗</a>
-  <a class="button outline" href="?page=%2Fcatalog%2F" target="_blank" rel="noopener">Проверить каталог</a>
-</div>
-<p class="muted hint">Всё, что опубликовано, включая историю изменений, доступно посетителям. Не добавляйте личную информацию. GitHub принимает файл размером до 25 МБ.</p>
-</section>
-<section id="settings" class="panel settings" aria-labelledby="settings-title" hidden>
+        <p class="muted">Фото из карточек товаров появляются в галерее автоматически. Здесь можно добавить другие фотографии и видео.</p>
+        <div class="editor-section">
+          <button type="button" id="choose-media" class="button outline">Добавить фото или видео</button>
+          <input type="file" id="media-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm" aria-label="Выбрать файл для галереи" hidden>
+          <p class="muted hint">Фото до 6 МБ. Видео MP4 или WebM до 25 МБ. После загрузки проверьте подпись и нажмите «Опубликовать».</p>
+        </div>
+        <div id="media-list"></div>
+      </section>
+      <section id="settings" class="panel settings" aria-labelledby="settings-title" hidden>
         <h2 id="settings-title">Заявки в MAX</h2>
-        <p class="muted">Кнопки заявки в каталоге будут открывать этот чат.</p>
+        <p class="muted">Проверьте, как откроется чат из карточки товара.</p>
         <div class="field">
           <label for="max-url">Ссылка на чат</label>
           <input id="max-url" type="url" inputmode="url" maxlength="400" placeholder="https://max.ru/…" aria-describedby="max-hint">

@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="ru">
 <head>
+  <meta name="robots" content="noindex,nofollow">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Буровые вращатели, столы-трубодержатели, шарнирные ключи и сменные сегменты из Ижевска. Фотографии, цены и подбор по диаметру трубы.">
   <meta name="theme-color" content="#102547">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20fill%3D%22%23102547%22%20rx%3D%228%22%2F%3E%3Cpath%20fill%3D%22%23fa652a%22%20d%3D%22M20%203%2035%2011.5v17L20%2037%205%2028.5v-17Z%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%229%22%20fill%3D%22%23102547%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
   <title>Буркомплект — буровое оборудование из Ижевска</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <style>:root {
   color-scheme: light;
   --ink: #102547;
@@ -329,6 +331,11 @@ body:has(.media-viewer[open]) { overflow: hidden; }
 .price-note {font-size:.875rem; margin-top:10px; color:var(--muted)}
 .detail .stores a[href*="ozon.ru/product/"] {background:var(--blue);color:#fff;border-color:var(--blue)}
 .detail .stores a[href*="ozon.ru/product/"]:hover {background:#102547}
+@media(max-width:370px) {
+  .hero h1 { font-size: clamp(2.05rem,10vw,2.4rem); }
+  .hero-actions .button { font-size:.86rem; padding-inline:10px; }
+  .hero-actions {gap:8px}
+}
 </style>
   <script type="module">
 const categories = {
@@ -375,6 +382,12 @@ function storeLinks(product,variant) {
     buttons.push(`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}">${url===stores.avito ? 'Все объявления на Авито' : 'Объявление на Авито'} ↗</a>`);
   }
   return buttons.length ? `<nav class="stores" aria-label="Магазины">${buttons.join('')}</nav>` : '';
+}
+function sitePrice(product, variant, showSize = false) {
+  const amount = variant?.price ?? product.price;
+  if (!Number.isSafeInteger(amount) || amount <= 0) return '';
+  const label = showSize && variant?.price ? `<small>${escapeHtml(variant.label)}</small>` : '';
+  return `<div class="price-line"><strong>${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₽</strong>${label}</div>`;
 }
 function priceMarkup(specs, size) {
   return ['Ozon','Авито'].map(store => {
@@ -453,7 +466,7 @@ function productCard(product) {
       <h3>${escapeHtml(name)}</h3>
       ${product.description ? `<p>${escapeHtml(product.description)}</p>` : ''}
       ${sizes.length && !product.selectedSize ? `<ul class="size-summary" aria-label="Размеры">${sizes.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join('')}</ul>` : ''}
-      <div class="card-bottom">${priceMarkup(variant?.specs,product.selectedSize?'':variant?.label) || priceMarkup(product.specs)}
+      <div class="card-bottom">${sitePrice(product,variant,!product.selectedSize) || priceMarkup(variant?.specs,product.selectedSize?'':variant?.label) || priceMarkup(product.specs)}
       <span class="text-link">Подробнее <span aria-hidden="true">→</span></span></div>
     </div>
   </a>`;
@@ -631,9 +644,10 @@ function details(product) {
     const merged = { ...product.specs, ...variant?.specs };
     showPhotos(variant);
     const specs = Object.entries(merged).filter(([key])=>!['Цена на Авито','Цена на Ozon'].includes(key));
-    const price = priceMarkup(merged);
+    const marketPrice = priceMarkup(merged);
+    const price = sitePrice(product, variant) + marketPrice;
     specification.innerHTML = (price || '<div class="price-line"><strong>Цена по запросу</strong></div>') + (specs.length ? `<dl class="specs">${specs.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : '');
-    main.querySelector('#purchase-links').innerHTML = storeLinks(product,variant) + (price ? '<p class="price-note">Цена на площадке может измениться.</p>' : '');
+    main.querySelector('#purchase-links').innerHTML = storeLinks(product,variant) + (marketPrice ? '<p class="price-note">Цена на площадке может измениться.</p>' : '');
     request.dataset.variant = variant?.id || '';
   }
   showVariant(initialVariant);
@@ -802,6 +816,7 @@ const fallback={"products":[{"id":"klyuch-sharnirnyy-usilennyy","category":"klyu
 let fileMap = Object.create(null);
 function photoUrl(src) {
   if(typeof src !== 'string') return '';
+  if(src.startsWith('/media/') && localMedia.has(src)) return reviewMedia(src);
   if(/^\/assets\/[a-z0-9._-]+\.(?:avif|gif|jpe?g|png|webp|mp4)$/i.test(src)) return builtins[src] || '';
   if(/^\/media\/[a-f0-9]{32}\.(?:avif|gif|jpe?g|png|webp)$/i.test(src) &&
     /^data:image\/(?:jpeg|png|webp|avif|gif);base64,/i.test(fileMap[src]||'')) return fileMap[src];
@@ -821,7 +836,60 @@ async function fetchProducts(){
   return {products:result.products,maxUrl:result.maxUrl||''};
 }
 
-// File names are published by GitHub Pages from the gallery folder.
+// Changes in the review copy belong only to the current browser.
+const localMedia = new Map()
+const objectURLs = new Map()
+const inReview = () => typeof indexedDB !== 'undefined' && location.protocol !== 'file:'
+async function withStore(mode, action) {
+  if (!inReview()) throw new Error('Включите хранение данных в браузере, чтобы сохранить правки.')
+  const db = await new Promise((resolve, reject) => {
+    const open = indexedDB.open('burkomplekt-review-v1', 1)
+    open.onupgradeneeded = () => open.result.createObjectStore('review')
+    open.onsuccess = () => resolve(open.result)
+    open.onerror = () => reject(new Error('Браузер не разрешил сохранять данные.'))
+  })
+  try {
+    return await new Promise((resolve,reject) => {
+      const tx = db.transaction('review', mode)
+      const op = action(tx.objectStore('review'))
+      tx.oncomplete = () => resolve(op.result)
+      tx.onabort = () => reject(new Error('Не удалось сохранить изменения. Проверьте свободное место в браузере.'))
+    })
+  } finally { db.close() }
+}
+function reviewMedia(url) {
+  const blob = localMedia.get(url)
+  if (!blob) return ''
+  if (!objectURLs.has(url)) objectURLs.set(url, URL.createObjectURL(blob))
+  return objectURLs.get(url)
+}
+async function loadReview(withGallery) {
+  if (location.protocol === 'file:') return structuredClone(fallback)
+  let saved
+  if (inReview()) {
+    try { saved = await withStore('readonly', store => store.get('catalog')) } catch {}
+  }
+  if (saved && Array.isArray(saved.products) && Array.isArray(saved.gallery)) {
+    for (const [url,blob] of saved.media || []) localMedia.set(url,blob)
+    if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+      const reset = document.getElementById('reset-review')
+      if (reset) reset.hidden = false
+    }
+    return saved
+  }
+  let base
+  try { base = await fetchProducts() } catch { base = structuredClone(fallback) }
+  base.gallery = structuredClone(fallback.gallery)
+  if (withGallery) {
+    try {
+      const gallery = await loadAlbum()
+      if (gallery.length) base.gallery = gallery
+    } catch {}
+  }
+  return base
+}
+
+// The gallery manifest contains the names of the published files.
 async function loadAlbum() {
   const res = await fetch('gallery.json', {cache:'no-store'});
   if (!res.ok) throw new Error('Галерея ещё не опубликована.');
@@ -834,14 +902,7 @@ async function loadAlbum() {
 }
 
 async function loadCatalog(){
-  if(location.protocol==='file:') return fallback;
-  let catalog;
-  try {catalog=await fetchProducts()} catch {catalog={...fallback}}
-  catalog.gallery=fallback.gallery;
-  if(route[0]==='gallery'){
-    try { catalog.gallery=await loadAlbum() } catch {}
-  }
-  return catalog;
+  return loadReview(route[0]==='gallery');
 }
 function previewHref(p){
   const [path,query] = p.split('?');
@@ -965,7 +1026,6 @@ handleRequest(products, maxDestination(maxUrl));
         <a href="?page=%2Frecommendations%2F">Подбор и обслуживание</a>
         <a href="?page=%2Fdelivery%2F">Доставка</a>
         <a href="?page=%2Fcontacts%2F">Как заказать</a>
-        <a href="admin.html">Вход для администратора</a>
       </nav>
     </div>
   </footer>
