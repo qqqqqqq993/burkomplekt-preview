@@ -60,7 +60,7 @@ h3 { font-size: 1.05rem; line-height: 1.4; margin-bottom: .85rem; }
 .topbar :focus-visible { outline-color: #ff9771; }
 .wordmark { font-weight: 850; font-size: 1.25rem; letter-spacing: -.055em; text-decoration: none; white-space: nowrap; }
 .wordmark span { color: #ff875a; }
-.topbar-actions { gap: clamp(.55rem, 2vw, 1.25rem); font-size: .9rem; }
+.topbar-actions { flex-wrap: wrap; gap: clamp(.55rem, 2vw, 1.25rem); font-size: .9rem; }
 .header-button { min-height: 2.5rem; border: 1px solid #72849f; border-radius: .35rem; padding: .35rem .7rem; background: transparent; }
 .header-button:hover { background: #294164; }
 .shell { padding-block: clamp(1.5rem, 5vw, 3.5rem); }
@@ -756,7 +756,10 @@ async function openWorkspace() {
     variants: (product.variants || []).map(variant => ({ ...variant, specs: editableSpecs(variant.specs) })),
   }))
   state.maxUrl = catalog.maxUrl || ''
-  state.selected = state.products[0]?.id || null
+  const params = new URLSearchParams(window.location?.search || '')
+  const edit = params.get('edit')
+  const chosen = state.products.find(product => product.id === edit)
+  state.selected = chosen?.id || state.products[0]?.id || null
   state.dirty = false
   get('search').value = ''
   get('max-url').value = state.maxUrl
@@ -767,6 +770,19 @@ async function openWorkspace() {
   setView('catalog')
   showNotice()
   get('workspace').hidden = false; get('loading').hidden = true
+  try { sessionStorage.setItem('burkomplekt-review-tools','on') } catch {}
+  if (params.get('new') === '1') {
+    window.history.replaceState(null,'',window.location.pathname)
+    get('add-product').click()
+  } else if (params.get('view') === 'gallery') {
+    setView('gallery')
+  } else if (edit && !chosen) {
+    selectProduct(null)
+    showNotice('Этого товара уже нет в каталоге. Выберите другой товар.', 'error')
+  } else if (chosen) {
+    get('product-list').querySelector('[aria-current="true"]')?.scrollIntoView?.({block:'nearest'})
+    if (window.matchMedia?.('(max-width:760px)').matches) get('product-form').scrollIntoView?.({block:'start'})
+  }
 }
 
 function productValidationError(product, message, fieldId) {
@@ -1112,6 +1128,10 @@ window.addEventListener('beforeunload', event => {
   event.returnValue = ''
 })
 
+window.addEventListener('pageshow', event => {
+  if (event.persisted && !state.dirty) window.location.reload()
+})
+
 try { await openWorkspace() } catch(error) { get('loading').textContent=error.message+' Обновите страницу.' }
 </script>
 </head>
@@ -1120,7 +1140,8 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
     <div class="topbar-inner">
       <a class="wordmark" href="./?page=%2F" aria-label="Буркомплект, главная">БУР<span>КОМПЛЕКТ</span></a>
       <div class="topbar-actions">
-        <a href="./?page=%2Fcatalog%2F" target="_blank" rel="noopener">Открыть каталог</a>
+        <a href="./?page=%2F">На сайт</a>
+        <a href="./?page=%2Fcatalog%2F">Каталог</a>
         <button id="reset-review" class="header-button" type="button" hidden>Сбросить правки</button>
       </div>
     </div>
@@ -1165,7 +1186,7 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
           <form id="product-form" hidden>
             <div class="editor-heading">
               <h2 id="current-title">Карточка товара</h2>
-              <a id="open-product" href="./?page=%2Fcatalog%2F" target="_blank" rel="noopener" hidden>Открыть на сайте ↗</a>
+              <a id="open-product" href="./?page=%2Fcatalog%2F" hidden>Открыть на сайте →</a>
             </div>
             <div class="field-grid">
               <div class="field">
@@ -1254,7 +1275,7 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
       <section id="gallery" class="panel editor" aria-labelledby="gallery-title" hidden>
         <div class="editor-heading">
           <h2 id="gallery-title">Фото и видео</h2>
-          <a href="./?page=%2Fgallery%2F" target="_blank" rel="noopener">Открыть галерею</a>
+          <a href="./?page=%2Fgallery%2F">Открыть галерею</a>
         </div>
         <p class="muted">Фото из карточек товаров появляются в галерее автоматически. Здесь можно добавить другие фотографии и видео.</p>
         <div class="editor-section">

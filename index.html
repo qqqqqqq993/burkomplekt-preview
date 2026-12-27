@@ -214,6 +214,19 @@ body:has(.media-viewer[open]) { overflow: hidden; }
 .site-footer nav { display: flex; gap: 20px; flex-wrap: wrap; padding-top: 3px; }
 .site-footer nav a { font-size: .91rem; }
 .site-footer nav a:hover { text-decoration: underline; }
+.owner-link { display: inline-flex; gap: 6px; align-items: center; color: #c1ccdf; }
+.owner-tools { background: var(--navy); color: white; font-size: .9rem; }
+.owner-tools .shell { display: flex; align-items: center; gap: 8px 22px; min-height: 46px; flex-wrap: wrap; padding-block: 4px; }
+.owner-tools a, .owner-tools button { padding: 8px 0; line-height: 1.35; }
+.owner-home { font-weight: 650; }
+.owner-tools .owner-task { color: #ff9a68; font-weight: 700; }
+.owner-tools button { margin-left: auto; color: #e7eef9; background: none; border: 0; }
+.owner-tools :is(a,button):hover { text-decoration: underline; text-underline-offset: .22em; }
+@media (max-width: 550px) {
+  .owner-tools .shell { font-size: .84rem; gap: 0 12px; }
+  .owner-tools .owner-home { flex: 1; }
+  .owner-tools .owner-task { order: 3; width: 100%; padding-top: 2px; }
+}
 .request-dialog { width: min(510px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: 0; border: 0; border-radius: 11px; color: var(--ink); box-shadow: 0 18px 70px #080f2266; }
 .request-dialog::backdrop { background: #101f37b0; }
 .dialog-body { position: relative; padding: clamp(20px, 5vw, 32px); }
@@ -959,6 +972,49 @@ function handleRequest(products, maxUrl) {
   });
 }
 
+
+async function hasOwnerSession(){
+  return sessionStorage.getItem('burkomplekt-review-tools') === 'on';
+}
+async function endOwnerSession(){
+  sessionStorage.removeItem('burkomplekt-review-tools');
+}
+async function updateOwnerTools() {
+  const tools = document.querySelector('.owner-tools');
+  const entry = document.querySelector('.owner-link');
+  if (!entry || !tools) return;
+  tools.hidden = true;
+  if (location.protocol === 'file:') {
+    entry.hidden = true;
+    return;
+  }
+  try {
+    if (!await hasOwnerSession()) return;
+  } catch { return; }
+  const action = tools.querySelector('.owner-task');
+  const end = tools.querySelector('.owner-exit');
+  const admin = entry.getAttribute('href');
+  if (route[0] === 'product' && products.some(item => item.id === route[1])) {
+    action.href = admin + '?edit=' + encodeURIComponent(route[1]);
+    action.textContent = 'Редактировать товар';
+  } else if (route[0] === 'gallery') {
+    action.href = admin + '?view=gallery';
+    action.textContent = 'Управлять галереей';
+  } else {
+    action.href = admin + '?new=1';
+    action.textContent = 'Добавить товар';
+  }
+  end.onclick = async () => {
+    end.disabled = true;
+    try {
+      await endOwnerSession();
+      tools.hidden = true;
+    } catch { end.textContent = 'Повторить выход'; }
+    finally { end.disabled = false; }
+  };
+  tools.hidden = false;
+}
+
 function markNav(key) {
   document.querySelector(`[data-nav="${key}"]`)?.setAttribute('aria-current', 'page');
 }
@@ -992,11 +1048,25 @@ if (route.length === 0) {
 }
 if (title) document.title = title + ' — Буркомплект';
 handleRequest(products, maxDestination(maxUrl));
+if (typeof window !== 'undefined') {
+  updateOwnerTools();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+  });
+  window.addEventListener('focus', updateOwnerTools);
+}
 
 </script>
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
+  <nav class="owner-tools" aria-label="Управление сайтом" hidden>
+    <div class="shell">
+      <a class="owner-home" href="admin.html">Панель владельца</a>
+      <a class="owner-task" href="admin.html">Добавить товар</a>
+      <button type="button" class="owner-exit">Скрыть панель</button>
+    </div>
+  </nav>
   <header class="site-header">
     <div class="shell header-layout">
       <a class="wordmark" href="?page=%2F" aria-label="Буркомплект, главная">БУР<span>КОМПЛЕКТ</span></a>
@@ -1026,6 +1096,10 @@ handleRequest(products, maxDestination(maxUrl));
         <a href="?page=%2Frecommendations%2F">Подбор и обслуживание</a>
         <a href="?page=%2Fdelivery%2F">Доставка</a>
         <a href="?page=%2Fcontacts%2F">Как заказать</a>
+        <a class="owner-link" href="admin.html" rel="nofollow">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>
+          Владельцу
+        </a>
       </nav>
     </div>
   </footer>
