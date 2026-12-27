@@ -14,16 +14,22 @@
       "variants": [
         {
           "id": "90",
+          "ozon": "https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-90-mm-1837344589/",
+          "image": "/assets/ozon-7272453447.webp",
           "label": "90 мм",
           "specs": {
-            "Диаметр трубы": "90 мм"
+            "Диаметр трубы": "90 мм",
+            "Цена на Ozon": "3 212 ₽"
           }
         },
         {
           "id": "95",
+          "ozon": "https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-diametrom-95-mm-1837344375/",
+          "image": "/assets/ozon-7272453447.webp",
           "label": "95 мм",
           "specs": {
-            "Диаметр трубы": "95 мм"
+            "Диаметр трубы": "95 мм",
+            "Цена на Ozon": "2 171 ₽"
           }
         },
         {
@@ -35,16 +41,22 @@
         },
         {
           "id": "113",
+          "ozon": "https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-113-mm-1837344539/",
+          "image": "/assets/ozon-7272453447.webp",
           "label": "113 мм",
           "specs": {
-            "Диаметр трубы": "113 мм"
+            "Диаметр трубы": "113 мм",
+            "Цена на Ozon": "2 165 ₽"
           }
         },
         {
           "id": "116",
+          "ozon": "https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-116-mm-1837344538/",
+          "image": "/assets/ozon-7272453447.webp",
           "label": "116 мм",
           "specs": {
-            "Диаметр трубы": "116 мм"
+            "Диаметр трубы": "116 мм",
+            "Цена на Ozon": "2 230 ₽"
           }
         },
         {
@@ -57,9 +69,12 @@
         },
         {
           "id": "129",
+          "ozon": "https://www.ozon.ru/product/klyuch-sharnirnyy-usilennyy-dlya-obsadnyh-trub-npvh-129-mm-1837344588/",
+          "image": "/assets/ozon-7272453447.webp",
           "label": "129 мм",
           "specs": {
-            "Диаметр трубы": "129 мм"
+            "Диаметр трубы": "129 мм",
+            "Цена на Ozon": "2 461 ₽"
           }
         },
         {
@@ -77,6 +92,103 @@
         "/assets/avito-5-2.webp",
         "/assets/avito-5-3.webp"
       ]
+    },
+    {
+      "id": "komplekt-segmentov-dlya-obsadnyh-trub",
+      "category": "klyuchi",
+      "name": "Комплект сегментов для обсадных труб",
+      "description": "Сменные зубчатые сегменты для обсадных труб. Выберите диаметр трубы.",
+      "image": "/assets/ozon-8374310303.webp",
+      "alt": "Зубчатые сегменты и крепёж комплекта для обсадных труб 113 мм",
+      "specs": {},
+      "variants": [
+        {
+          "id": "90",
+          "ozon": "https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-diametrom-90-mm-3137515704/",
+          "image": "/assets/ozon-8373726508.webp",
+          "label": "90 мм",
+          "specs": {
+            "Размер ключа": "90 мм",
+            "Цена на Ozon": "1 675 ₽"
+          }
+        },
+        {
+          "id": "95",
+          "ozon": "https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-diametrom-95-mm-3137935736/",
+          "image": "/assets/ozon-8373726508.webp",
+          "label": "95 мм",
+          "specs": {
+            "Размер ключа": "95 мм",
+            "Цена на Ozon": "1 306 ₽"
+          }
+        },
+        {
+          "id": "110",
+          "ozon": "https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-diametrom-110-mm-3137604787/",
+          "image": "/assets/ozon-8373898840.webp",
+          "label": "110 мм",
+          "specs": {
+            "Размер ключа": "110 мм",
+            "Цена на Ozon": "1 969 ₽"
+          }
+        },
+        {
+          "id": "113",
+          "ozon": "https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-113-mm-3137857668/",
+          "image": "/assets/ozon-8374310303.webp",
+          "label": "113 мм",
+          "specs": {
+            "Тип": "Ключ",
+            "Размер ключа": "113 мм",
+            "Количество инструментов в наборе": "4 шт.",
+            "Длина": "113 мм",
+            "Цена на Ozon": "1 867 ₽"
+          }
+        },
+        {
+          "id": "116",
+          "ozon": "https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-trub-diametrom-116-mm-3137710555/",
+          "image": "/assets/ozon-8374056857.webp",
+          "label": "116 мм",
+          "specs": {
+            "Размер ключа": "116 мм",
+            "Цена на Ozon": "1 527 ₽"
+          }
+        },
+        {
+          "id": "170",
+          "ozon": "https://www.ozon.ru/product/komplekt-segmentov-dlya-obsadnyh-plastikovyh-trub-170-mm-3138598025/",
+          "image": "/assets/ozon-8375652019.webp",
+          "label": "170 мм",
+          "specs": {
+            "Размер ключа": "170 мм",
+            "Материал трубы": "Пластик",
+            "Цена на Ozon": "2 704 ₽"
+          }
+        },
+        {
+          "id": "200",
+          "label": "200 мм",
+          "specs": {
+            "Размер ключа": "200 мм"
+          }
+        }
+      ],
+      "defaultVariant": "113"
+    },
+    {
+      "id": "homut-truboderzhatel-125",
+      "category": "homuty",
+      "name": "Хомут-трубодержатель 125 мм",
+      "description": "Для удержания обсадных труб из НПВХ диаметром 125 мм.",
+      "image": "/assets/ozon-8373504674.webp",
+      "alt": "Хомут-трубодержатель 125 мм",
+      "specs": {
+        "Наружный диаметр трубы": "125 мм",
+        "Материал трубы": "НПВХ",
+        "Цена на Ozon": "8 427 ₽"
+      },
+      "ozon": "https://www.ozon.ru/product/homut-truboderzhatel-dlya-obsadnyh-trub-npvh-diametrom-125-3137395034/"
     },
     {
       "id": "vrashchatel-odnomotornyy",
@@ -132,6 +244,20 @@
         "/assets/avito-1-6.webp",
         "/assets/avito-1-7.webp"
       ]
+    },
+    {
+      "id": "homut-truboderzhatel-200",
+      "category": "homuty",
+      "name": "Хомут-трубодержатель 200 мм",
+      "description": "Для удержания пластиковых обсадных труб диаметром 200 мм.",
+      "image": "/assets/ozon-8374595564.webp",
+      "alt": "Хомут-трубодержатель 200 мм",
+      "specs": {
+        "Наружный диаметр трубы": "200 мм",
+        "Материал трубы": "Пластик",
+        "Цена на Ozon": "13 807 ₽"
+      },
+      "ozon": "https://www.ozon.ru/product/homut-truboderzhatel-dlya-obsadnyh-plastikovyh-trub-200-mm-3138009121/"
     },
     {
       "id": "stol-so-smennymi-segmentami",
@@ -208,63 +334,6 @@
         "/assets/avito-3-5.webp",
         "/assets/avito-3-6.webp"
       ]
-    },
-    {
-      "id": "komplekt-segmentov-dlya-obsadnyh-trub",
-      "category": "klyuchi",
-      "name": "Комплект сегментов для обсадных труб",
-      "description": "Зубчатые сегменты для обсадных труб.",
-      "image": "/assets/segmenty-113-ozon.png",
-      "alt": "Зубчатые сегменты и крепёж комплекта для обсадных труб 113 мм",
-      "specs": {},
-      "variants": [
-        {
-          "id": "90",
-          "label": "90 мм",
-          "specs": {
-            "Размер ключа": "90 мм"
-          }
-        },
-        {
-          "id": "95",
-          "label": "95 мм",
-          "specs": {
-            "Размер ключа": "95 мм"
-          }
-        },
-        {
-          "id": "110",
-          "label": "110 мм",
-          "specs": {
-            "Размер ключа": "110 мм"
-          }
-        },
-        {
-          "id": "113",
-          "label": "113 мм",
-          "specs": {
-            "Тип": "Ключ",
-            "Размер ключа": "113 мм",
-            "Количество инструментов в наборе": "4 шт.",
-            "Длина": "113 мм"
-          }
-        },
-        {
-          "id": "116",
-          "label": "116 мм",
-          "specs": {
-            "Размер ключа": "116 мм"
-          }
-        },
-        {
-          "id": "200",
-          "label": "200 мм",
-          "specs": {
-            "Размер ключа": "200 мм"
-          }
-        }
-      ],
-      "defaultVariant": "113"
     }
   ],
   "maxUrl": "",

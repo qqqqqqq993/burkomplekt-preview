@@ -203,6 +203,8 @@ textarea { min-height: 6rem; resize: vertical; }
 }
 #more-pictures { margin-block: 12px; flex-wrap: wrap; }
 #more-pictures img { display:block; object-fit:contain; height:88px; width:100px; border-radius:5px; background:#edf2f8; margin-bottom:5px; }
+.variant-photo {align-items:center;margin-block:12px}
+.variant-photo img {width:86px;height:86px;object-fit:contain;background:#f3f5f8;border-radius:6px}
 </style>
   <script type="module">
 const get = id => document.getElementById(id)
@@ -232,7 +234,7 @@ const state = {
   hosted: false,
 }
 
-const builtins = {"/assets/avito-0-0.webp":"./avito-0-0.webp","/assets/avito-0-1.webp":"./avito-0-1.webp","/assets/avito-0-2.webp":"./avito-0-2.webp","/assets/avito-0-3.webp":"./avito-0-3.webp","/assets/avito-0-4.webp":"./avito-0-4.webp","/assets/avito-1-0.webp":"./avito-1-0.webp","/assets/avito-1-1.webp":"./avito-1-1.webp","/assets/avito-1-2.webp":"./avito-1-2.webp","/assets/avito-1-3.webp":"./avito-1-3.webp","/assets/avito-1-4.webp":"./avito-1-4.webp","/assets/avito-1-5.jpg":"./avito-1-5.jpg","/assets/avito-1-6.webp":"./avito-1-6.webp","/assets/avito-1-7.webp":"./avito-1-7.webp","/assets/avito-2-0.webp":"./avito-2-0.webp","/assets/avito-2-1.webp":"./avito-2-1.webp","/assets/avito-2-2.webp":"./avito-2-2.webp","/assets/avito-2-3.jpg":"./avito-2-3.jpg","/assets/avito-2-4.webp":"./avito-2-4.webp","/assets/avito-2-5.webp":"./avito-2-5.webp","/assets/avito-3-0.webp":"./avito-3-0.webp","/assets/avito-3-1.webp":"./avito-3-1.webp","/assets/avito-3-2.webp":"./avito-3-2.webp","/assets/avito-3-3.webp":"./avito-3-3.webp","/assets/avito-3-4.webp":"./avito-3-4.webp","/assets/avito-3-5.webp":"./avito-3-5.webp","/assets/avito-3-6.webp":"./avito-3-6.webp","/assets/avito-4-0.webp":"./avito-4-0.webp","/assets/avito-4-1.webp":"./avito-4-1.webp","/assets/avito-4-2.webp":"./avito-4-2.webp","/assets/avito-4-3.webp":"./avito-4-3.webp","/assets/avito-4-4.webp":"./avito-4-4.webp","/assets/avito-4-5.webp":"./avito-4-5.webp","/assets/avito-5-0.webp":"./avito-5-0.webp","/assets/avito-5-1.webp":"./avito-5-1.webp","/assets/avito-5-2.webp":"./avito-5-2.webp","/assets/avito-5-3.webp":"./avito-5-3.webp","/assets/hero.jpg":"./hero.jpg","/assets/razmer.jpg":"./razmer.jpg","/assets/razmer.mp4":"./razmer.mp4","/assets/segmenty-113-ozon.png":"./segmenty-113-ozon.png"};
+const builtins = {"/assets/avito-0-0.webp":"./avito-0-0.webp","/assets/avito-0-1.webp":"./avito-0-1.webp","/assets/avito-0-2.webp":"./avito-0-2.webp","/assets/avito-0-3.webp":"./avito-0-3.webp","/assets/avito-0-4.webp":"./avito-0-4.webp","/assets/avito-1-0.webp":"./avito-1-0.webp","/assets/avito-1-1.webp":"./avito-1-1.webp","/assets/avito-1-2.webp":"./avito-1-2.webp","/assets/avito-1-3.webp":"./avito-1-3.webp","/assets/avito-1-4.webp":"./avito-1-4.webp","/assets/avito-1-5.jpg":"./avito-1-5.jpg","/assets/avito-1-6.webp":"./avito-1-6.webp","/assets/avito-1-7.webp":"./avito-1-7.webp","/assets/avito-2-0.webp":"./avito-2-0.webp","/assets/avito-2-1.webp":"./avito-2-1.webp","/assets/avito-2-2.webp":"./avito-2-2.webp","/assets/avito-2-3.jpg":"./avito-2-3.jpg","/assets/avito-2-4.webp":"./avito-2-4.webp","/assets/avito-2-5.webp":"./avito-2-5.webp","/assets/avito-3-0.webp":"./avito-3-0.webp","/assets/avito-3-1.webp":"./avito-3-1.webp","/assets/avito-3-2.webp":"./avito-3-2.webp","/assets/avito-3-3.webp":"./avito-3-3.webp","/assets/avito-3-4.webp":"./avito-3-4.webp","/assets/avito-3-5.webp":"./avito-3-5.webp","/assets/avito-3-6.webp":"./avito-3-6.webp","/assets/avito-4-0.webp":"./avito-4-0.webp","/assets/avito-4-1.webp":"./avito-4-1.webp","/assets/avito-4-2.webp":"./avito-4-2.webp","/assets/avito-4-3.webp":"./avito-4-3.webp","/assets/avito-4-4.webp":"./avito-4-4.webp","/assets/avito-4-5.webp":"./avito-4-5.webp","/assets/avito-5-0.webp":"./avito-5-0.webp","/assets/avito-5-1.webp":"./avito-5-1.webp","/assets/avito-5-2.webp":"./avito-5-2.webp","/assets/avito-5-3.webp":"./avito-5-3.webp","/assets/hero.jpg":"./hero.jpg","/assets/ozon-7272453447.webp":"./ozon-7272453447.webp","/assets/ozon-8373504674.webp":"./ozon-8373504674.webp","/assets/ozon-8373726508.webp":"./ozon-8373726508.webp","/assets/ozon-8373898840.webp":"./ozon-8373898840.webp","/assets/ozon-8374056857.webp":"./ozon-8374056857.webp","/assets/ozon-8374310303.webp":"./ozon-8374310303.webp","/assets/ozon-8374595564.webp":"./ozon-8374595564.webp","/assets/ozon-8375652019.webp":"./ozon-8375652019.webp","/assets/razmer.jpg":"./razmer.jpg","/assets/razmer.mp4":"./razmer.mp4","/assets/segmenty-113-ozon.png":"./segmenty-113-ozon.png"};
 let fileMap = Object.create(null);
 function photoUrl(src) {
   if(typeof src !== 'string') return '';
@@ -265,7 +267,7 @@ async function loadPublished() {
 function savePublication(products,maxUrl) {
   const files = Object.create(null);
   for (const product of products) {
-    for(const src of [product.image,...(product.photos||[])]) {
+    for(const src of [product.image,...(product.photos||[]),...(product.variants||[]).map(v=>v.image)]) {
       if (!src?.startsWith('/media/')) continue;
       if (!photoUrl(src)) throw Error('Не найдено фото. Загрузите его ещё раз.');
       files[src]=fileMap[src];
@@ -482,6 +484,7 @@ function updateVariantControls(product) {
   select.value = product.defaultVariant || ''
 }
 
+const ozonPattern = /^https:\/\/(?:www\.)?ozon\.ru\/product\/(?:[a-z0-9-]+-)?\d+\/?$/i
 function renderVariant(product, variant) {
   const details = document.createElement('details')
   details.className = 'variant'
@@ -534,7 +537,51 @@ function renderVariant(product, variant) {
   addButton.textContent = 'Добавить характеристику'
   addButton.addEventListener('click', () => addSpec(variant.specs, specs, addButton))
   renderSpecs(variant.specs, specs, addButton)
-  body.append(controls, specsTitle, specs, addButton)
+  const store = document.createElement('label')
+  store.textContent = 'Ссылка на этот размер на Ozon'
+  store.className = 'field'
+  const link = document.createElement('input')
+  link.id = 'variant-ozon-'+variant.id
+  link.placeholder = 'https://www.ozon.ru/product/…'
+  link.type = 'url'
+  link.maxLength = 400
+  link.value = variant.ozon || ''
+  link.addEventListener('input', () => {
+    variant.ozon = link.value.trim().split(/[?#]/)[0]
+    markChanged()
+  })
+  store.append(link)
+  const row = document.createElement('div')
+  row.className = 'image-actions variant-photo'
+  const preview = document.createElement('img')
+  preview.alt = 'Фото типоразмера'
+  const file = document.createElement('input')
+  file.type = 'file'
+  file.accept = Object.values(imageTypes).join(',')
+  file.hidden = true
+  const change = document.createElement('button')
+  const clear = document.createElement('button')
+  change.type = clear.type = 'button'
+  change.className = 'button outline'
+  clear.className = 'button danger'
+  clear.textContent = 'Убрать фото размера'
+  const refresh = () => {
+    preview.hidden = clear.hidden = !variant.image
+    change.textContent = variant.image ? 'Заменить фото размера' : 'Добавить фото размера'
+    if (variant.image) preview.src = photoUrl(variant.image)
+    else preview.removeAttribute('src')
+  }
+  change.addEventListener('click',()=>file.click())
+  clear.addEventListener('click',()=>{ delete variant.image; refresh(); markChanged() })
+  file.addEventListener('change',async()=>{
+    const selected = file.files[0]
+    file.value = ''
+    await uploadFile(selected, false, false, variant)
+    refresh()
+  })
+  refresh()
+  row.append(preview,change,clear,file)
+  body.append(controls,store,row,specsTitle,specs,addButton)
   details.append(summary, body)
   return details
 }
@@ -554,6 +601,7 @@ function renderEditor() {
   get('category').value = product.category
   get('description').value = product.description
   get('avito-link').value = product.avito || ''
+  get('ozon-link').value = product.ozon || ''
   get('image-alt').value = product.alt
   renderImage(product)
   renderSpecs(product.specs, get('specs'), get('add-spec'))
@@ -655,6 +703,10 @@ async function saveDraft() {
   }
   for (const product of state.products) {
     const name = product.name.trim()
+    if (product.ozon && !ozonPattern.test(product.ozon)) {
+      productValidationError(product, 'Вставьте прямую ссылку на товар на Ozon.', 'ozon-link')
+      return
+    }
     if (product.avito && !/^https:\/\/(?:www\.)?avito\.ru\/[a-z0-9_/-]+_\d+$/i.test(product.avito)) {
       productValidationError(product, 'Вставьте прямую ссылку на объявление Авито.', 'avito-link')
       return
@@ -672,6 +724,10 @@ async function saveDraft() {
     const sizes = []
     for (const variant of variants) {
       const label = variant.label.trim()
+      if (variant.ozon && !ozonPattern.test(variant.ozon)) {
+        productValidationError(product,'Проверьте ссылку на типоразмер на Ozon.', 'variant-ozon-'+variant.id)
+        return
+      }
       if (!label) {
         productValidationError(product, `Укажите название типоразмера для товара «${name}».`, `variant-label-${variant.id}`)
         return
@@ -711,7 +767,7 @@ async function saveDraft() {
 }
 
 
-async function uploadFile(file, gallery = false, extra = false) {
+async function uploadFile(file, gallery = false, extra = false, variant = null) {
   const product = gallery ? null : currentProduct()
   if (!file || (!product && !gallery) || state.uploading) return
   const types = gallery ? {...imageTypes, mp4: 'video/mp4', webm: 'video/webm'} : imageTypes
@@ -737,7 +793,8 @@ async function uploadFile(file, gallery = false, extra = false) {
     const body = video ? file.slice(0, file.size, mime) : { name: file.name, type: mime, data }
     const { url } = await attachPhoto(body)
     if (state.products.includes(product)) {
-      if (extra) (product.photos ||= []).push(url)
+      if (variant) variant.image = url
+      else if (extra) (product.photos ||= []).push(url)
       else product.image = url
       markChanged()
       showNotice('Фото добавлено в редактор. Скачайте изменения и подтвердите публикацию.')
@@ -804,12 +861,13 @@ for (const [id, key] of Object.entries({
   category: 'category',
   description: 'description',
   'avito-link': 'avito',
+  'ozon-link': 'ozon',
   'image-alt': 'alt',
 })) {
   get(id).addEventListener('input', event => {
     const product = currentProduct()
     if (!product) return
-    product[key] = key === 'avito' ? event.target.value.trim().split(/[?#]/)[0] : event.target.value
+    product[key] = ['avito','ozon'].includes(key) ? event.target.value.trim().split(/[?#]/)[0] : event.target.value
     if (key === 'name' || key === 'category') renderList()
     if (key === 'alt') get('image-preview').alt = product.alt || product.name
     markChanged()
@@ -953,7 +1011,11 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
             <div class="field">
               <label for="avito-link">Ссылка на объявление Авито</label>
               <input id="avito-link" type="url" maxlength="400" placeholder="https://www.avito.ru/…">
-              <p class="muted hint">Чтобы показать цену, добавьте характеристику «Цена на Авито» в товар или в нужный типоразмер.</p>
+            </div>
+            <div class="field">
+              <label for="ozon-link">Ссылка на товар на Ozon</label>
+              <input id="ozon-link" type="url" maxlength="400" placeholder="https://www.ozon.ru/product/…">
+              <p class="muted hint">Если у каждого размера своя ссылка на Ozon, добавьте её в «Типоразмеры». Для цены заполните характеристику «Цена на Ozon» или «Цена на Авито» у товара или нужного размера.</p>
             </div>
             <div class="editor-section">
               <h3>Фотография товара</h3>
