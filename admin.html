@@ -191,6 +191,44 @@ html { scroll-padding-top: 6rem; }
 .default-variant { max-width: 24rem; margin: .85rem 0 0; }
 .settings { max-width: 43rem; }
 .settings .field { margin-block: 1rem .75rem; }
+#orders-count { display:inline-block; padding:.04rem .42rem; margin-left:.25rem; font-size:.8rem; color:white; background:var(--blue); border-radius:1rem; }
+.inbox { padding:clamp(1rem,2.4vw,1.65rem); }
+.inbox-heading,.inbox-filters,.inbox-pager { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.inbox-heading,.inbox-pager { justify-content:space-between; }
+.inbox-channel { padding:12px 15px; color:var(--blue); background:#eff5fc; border-radius:.4rem; margin:1rem 0; font-size:.92rem; }
+.inbox-filters button { font-size:.91rem; font-weight:650; color:var(--blue); border-radius:.5rem; border:1px solid #c9d5e6; background:#fff; padding:9px 14px; }
+.inbox-filters button[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:#fff; }
+.inbox-filters button:hover { border-color:var(--ink); }
+#orders-status { margin-top:.8rem; color:#176144; }
+#orders-status[data-error=true] { color:var(--danger); }
+.inbox-card { display:grid; grid-template-columns: minmax(110px,.9fr) minmax(0,2fr) minmax(165px,1.2fr) minmax(175px,1.25fr); gap:1.2rem; align-items:start; padding-block:20px; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+.inbox-card > div { display:grid; gap:.3rem; }
+.inbox-card strong { line-height:1.35; }
+.inbox-card small { font-size:.85rem; color:var(--muted); }
+.inbox-phone { color:var(--blue); font-size:.94rem; font-variant-numeric:tabular-nums; }
+.inbox-actions select { min-height:2.55rem; font-weight:700; font-size:.94rem; }
+.inbox-actions [data-state=new] { background-color:#e8f1ff; color:#13498d; border-color:#bdcff0; }
+.inbox-actions [data-state=working] { background-color:#fff1df; color:#864400; border-color:#f1d0ae; }
+.inbox-actions [data-state=done] { background-color:#e7f7ee; color:#13533a; border-color:#b6dfcf; }
+.inbox-actions [data-delivery=failed] { color:var(--danger); }
+.inbox-actions [data-delivery=sent] { color:#176144; }
+.send-again { border:0; background:none; color:var(--blue); font-size:.9rem; padding:5px 0; text-align:left; text-decoration:underline; }
+.inbox-empty { padding:32px 12px; text-align:center; }
+.inbox-empty p { margin:0 auto 15px; max-width:32rem; }
+.inbox-pager { padding-top:1rem; border-top:1px solid var(--line); }
+#orders-clear { margin-top:1rem; }
+@media(max-width:890px) {
+  .inbox-card { grid-template-columns:1fr 1fr; gap:1rem; }
+  .inbox-ref,.inbox-product { grid-column:1/-1; }
+  .inbox-card .inbox-ref { display:flex; justify-content:space-between; flex-wrap:wrap; }
+}
+@media(max-width:525px) {
+  .inbox-card { grid-template-columns:minmax(0,1fr); gap:.7rem; }
+  .inbox-filters {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .inbox-filters button { font-size:.8rem; padding-inline:4px; }
+  .views {column-gap:14px;row-gap:0}
+  .view-button {font-size:.87rem}
+}
 .media-row { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0,1fr) auto; gap: 1.2rem; align-items: center; }
 .media-row video, .media-row img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: var(--canvas); border-radius: .45rem; }
 .media-row label { display: grid; gap: .35rem; }
@@ -388,10 +426,12 @@ function showNotice(message = '', type = '', id = 'status') {
 }
 
 function setView(view) {
-  for (const [tab, panel] of [['catalog','products'],['gallery','gallery'],['max','settings']]) {
+  for (const [tab, panel] of [['catalog','products'],['orders','orders'],['gallery','gallery'],['max','settings']]) {
     get(tab + '-view').setAttribute('aria-pressed', String(view === tab))
     get(panel).hidden = view !== tab
   }
+  get('publish-bar').hidden = view === 'orders'
+  if (view === 'orders' || view === 'max') orderDesk?.refresh()
   if (view !== 'gallery') {
     for (const video of get('media-list').querySelectorAll('video')) video.pause?.()
   }
@@ -746,6 +786,213 @@ function updateMaxPreview() {
   else link.removeAttribute('href')
 }
 
+const previewInbox = true
+const sampleKey = 'burkomplekt-preview-orders-v1'
+function readSamples() {
+  try {
+    const data = JSON.parse(localStorage.getItem(sampleKey) || '[]')
+    if (Array.isArray(data)) return data
+  } catch {}
+  throw new Error('Включите сохранение данных в браузере для проверки заявок.')
+}
+function writeSamples(rows) {
+  try { localStorage.setItem(sampleKey,JSON.stringify(rows.slice(0,100))) }
+  catch { throw new Error('Браузер не разрешил сохранить пробную заявку.') }
+}
+
+async function orderRequest(method,path,body) {
+  if (method === 'CLEAR') {
+    localStorage.removeItem(sampleKey)
+    return
+  }
+  const list = readSamples()
+  if (method==='PATCH') {
+    const row = list.find(r=>r.id===Number(path.slice(1)))
+    if (!row || row.status!==body.previous) throw new Error('Обновите список заявок.')
+    row.status=body.status
+    writeSamples(list)
+    return row
+  }
+  const params = new URLSearchParams(path)
+  const page = Number(params.get('page')) || 1
+  const filter = params.get('status')
+  const counts = {new:0,working:0,done:0}
+  for (const row of list) counts[row.status]++
+  if (params.get('summary')) return {counts,configured:false}
+  const items = list.filter(row=>!filter||row.status===filter).slice((page-1)*25,page*25)
+    .map(row=>({...row,phone:'+7 (000) 000-00-00',name:'Иван',city:'Казань',delivery:'preview'}))
+  return {items,counts,page,configured:false}
+}
+
+function createOrderDesk() {
+  const box = get('orders')
+  const rows = get('order-list')
+  const counter = get('orders-count')
+  const filters = [...box.querySelectorAll('[data-filter]')]
+  const names = {new:'Новая', working:'В работе', done:'Выполнена'}
+  const filterNames = {'':'Все',new:'Новые',working:'В работе',done:'Выполнены'}
+  const deliveries = {
+    sent:'Отправлено в MAX', pending:'В очереди MAX', waiting:'Без уведомления', failed:'Ошибка отправки в MAX',
+    retry:'MAX временно недоступен. Повторим отправку', preview:'Пробная заявка'
+  }
+  const time = new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Samara'})
+  let status = '', page = 1, generation = 0, timer, changing = false
+  let active = false
+  const notice = (text='',bad=false) => {
+    get('orders-status').textContent = text
+    get('orders-status').dataset.error = String(bad)
+  }
+  const element = (tag, cls, value) => {
+    const node = document.createElement(tag)
+    node.className = cls
+    if (value !== undefined) node.textContent = value
+    return node
+  }
+  async function change(row, data, control) {
+    if (changing || !active) return
+    changing = true
+    ++generation
+    control.disabled = true
+    notice('Сохраняем…')
+    try {
+      await orderRequest('PATCH','/'+row.id,data)
+      if (active) notice(data.retry ? 'Уведомление в очереди.' : `Заявка №${row.id} · ${names[data.status]}`)
+    } catch (e) {
+      if (!data.retry) control.value = row.status
+      notice(e.message,true)
+    } finally {
+      control.disabled = false
+      changing = false
+      await refresh()
+    }
+  }
+  function card(row,configured) {
+    const node = element('article','inbox-card')
+    const ref = element('div','inbox-ref')
+    ref.append(element('strong','','№ '+row.id),element('small','',time.format(row.created)+' · Ижевск'))
+    const details = element('div','inbox-product')
+    details.append(element('strong','',row.product),element('small','',[row.variant, 'Количество — '+row.quantity].filter(Boolean).join(' · ')))
+    const person = element('div','inbox-customer')
+    const phone = element(previewInbox?'span':'a','inbox-phone',row.phone)
+    if (!previewInbox && /^\+\d+$/.test(row.phone)) phone.href = 'tel:'+row.phone
+    person.append(element('strong','',row.name),phone,element('small','',row.city))
+    const actions = element('div','inbox-actions')
+    const select = element('select','')
+    select.setAttribute('aria-label','Статус заявки №'+row.id)
+    select.dataset.state = row.status
+    for (const [value,name] of Object.entries(names)) select.append(new Option(name,value))
+    select.value = row.status
+    select.addEventListener('change',()=>change(row,{status:select.value,previous:row.status},select))
+    const delivery = element('small','',deliveries[row.delivery] || 'Нет данных об отправке')
+    delivery.dataset.delivery = row.delivery
+    actions.append(select,delivery)
+    if (configured && ['failed','waiting'].includes(row.delivery)) {
+      const retry = element('button','send-again',row.delivery==='failed'?'Повторить отправку':'Уведомить в MAX')
+      retry.type='button'
+      retry.addEventListener('click',()=>change(row,{retry:true},retry))
+      actions.append(retry)
+    }
+    node.append(ref,details,person,actions)
+    return node
+  }
+  function render(data) {
+    const {counts,items,configured} = data
+    const total = counts.new + counts.working + counts.done
+    counter.hidden = !counts.new
+    counter.textContent = String(counts.new)
+    const channel = previewInbox
+      ? 'Проверка формы на этом устройстве. Все контакты вымышлены, уведомления в MAX отключены.'
+      : configured ? 'Уведомления MAX настроены. Результат отправки виден у каждой заявки.'
+      : 'Бот MAX не подключён. Заявки сохраняются на сайте без уведомлений.'
+    get('orders-channel').textContent = get('max-alerts').textContent = channel
+    if (!items) return
+    for (const button of filters) {
+      const key = button.dataset.filter
+      button.setAttribute('aria-pressed',String(status===key))
+      button.textContent = filterNames[key]+' · '+(key ? counts[key] : total)
+    }
+    get('orders-clear').hidden = !previewInbox || !total
+    const last = Math.max(1,Math.ceil((status?counts[status]:total)/25))
+    if (page>last) { page=last; return refresh() }
+    get('orders-pager').hidden = last<=1
+    get('orders-prev').disabled = page<=1
+    get('orders-next').disabled = page>=last
+    get('orders-page').textContent = page+' из '+last
+    rows.replaceChildren(...items.map(row=>card(row,configured)))
+    if (!items.length) {
+      const empty = element('div','inbox-empty')
+      empty.append(element('h3','',status?'Заявок с таким статусом пока нет':'Заявок пока нет'))
+      empty.append(element('p','muted',previewInbox?'Откройте товар и нажмите «Оставить заявку», чтобы проверить форму.':'Здесь появятся заявки, отправленные покупателями через форму на сайте.'))
+      const link = element('a','button outline','Перейти в каталог')
+      link.href = get('orders-catalog').getAttribute('href')
+      empty.append(link)
+      rows.append(empty)
+    }
+  }
+  async function refresh() {
+    if (!active || changing) return
+    const version = ++generation
+    const params = new URLSearchParams({page:String(page),status})
+    if (box.hidden) params.set('summary','1')
+    try {
+      const data = await orderRequest('GET','?'+params)
+      if (version===generation && active) {
+        if (get('orders-status').dataset.network==='yes') notice()
+        get('orders-status').dataset.network = 'no'
+        render(data)
+      }
+    } catch (e) {
+      if (version!==generation || !active) return
+      rows.replaceChildren()
+      get('orders-status').dataset.network = 'yes'
+      get('max-alerts').textContent = 'Не удалось проверить подключение MAX.'
+      notice(e.message,true)
+    }
+  }
+  for (const button of filters) button.addEventListener('click',()=>{
+    status = button.dataset.filter
+    page=1
+    notice()
+    refresh()
+  })
+  get('orders-prev').addEventListener('click',()=>{page=Math.max(1,page-1);refresh()})
+  get('orders-next').addEventListener('click',()=>{page++;refresh()})
+  get('orders-refresh').addEventListener('click',()=>{notice();refresh()})
+  get('orders-clear').addEventListener('click',async()=>{
+    if (!previewInbox || !window.confirm('Очистить только пробные заявки в этом браузере?')) return
+    try {
+      await orderRequest('CLEAR','')
+      status=''
+      page=1
+      notice()
+      await refresh()
+    } catch (e) {notice(e.message,true)}
+  })
+  function updateIfIdle() {
+    if (active && !document.hidden && !rows.contains(document.activeElement)) refresh()
+  }
+  window.addEventListener('focus',updateIfIdle)
+  window.addEventListener('storage',updateIfIdle)
+  return {
+    refresh,
+    start() {
+      active=true
+      clearInterval(timer)
+      refresh()
+      timer=setInterval(updateIfIdle,30000)
+    },
+    stop() {
+      active=false
+      ++generation
+      clearInterval(timer)
+      rows.replaceChildren()
+      counter.hidden=true
+      notice()
+    }
+  }
+}
+const orderDesk = window.document ? createOrderDesk() : null
+
 async function openWorkspace() {
   const catalog = await loadReview(true)
   state.gallery = catalog.gallery ?? [{url:'/assets/razmer.mp4', title:'Как выбрать размер в карточке товара'}]
@@ -773,11 +1020,14 @@ async function openWorkspace() {
   showNotice()
   get('workspace').hidden = false; get('loading').hidden = true
   try { sessionStorage.setItem('burkomplekt-review-tools','on') } catch {}
+  orderDesk?.start()
   if (params.get('new') === '1') {
     window.history.replaceState(null,'',window.location.pathname)
     get('add-product').click()
   } else if (params.get('view') === 'gallery') {
     setView('gallery')
+  } else if (params.get('view') === 'orders') {
+    setView('orders')
   } else if (edit && !chosen) {
     selectProduct(null)
     showNotice('Этого товара уже нет в каталоге. Выберите другой товар.', 'error')
@@ -1012,6 +1262,7 @@ async function uploadFile(file, gallery = false, extra = false, variant = null) 
 
 
 get('catalog-view').addEventListener('click', () => setView('catalog'))
+get('orders-view').addEventListener('click', () => setView('orders'))
 get('gallery-view').addEventListener('click', () => setView('gallery'))
 get('choose-media').addEventListener('click', () => get('media-file').click())
 get('media-file').addEventListener('change', event => {
@@ -1153,7 +1404,7 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
       <a class="wordmark" href="./?page=%2F" aria-label="Буркомплект, главная">БУР<span>КОМПЛЕКТ</span></a>
       <div class="topbar-actions">
         <a href="./?page=%2F">На сайт</a>
-        <a href="./?page=%2Fcatalog%2F">Каталог</a>
+        <a id="orders-catalog" href="./?page=%2Fcatalog%2F">Каталог</a>
         <button id="reset-review" class="header-button" type="button" hidden>Сбросить правки</button>
       </div>
     </div>
@@ -1165,7 +1416,7 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
     
 <section id="workspace" aria-labelledby="page-title" hidden>
       <h1 id="page-title">Управление каталогом</h1>
-      <p class="muted hint">В режиме согласования изменения видны только в этом браузере.</p><div class="publish-bar">
+      <div class="publish-bar" id="publish-bar">
         <div class="publish-info">
           <p id="draft-status" class="muted">Каталог опубликован</p>
           <p id="status" role="status" aria-live="polite" hidden></p>
@@ -1174,9 +1425,34 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
       </div>
       <nav class="views" aria-label="Разделы панели управления">
         <button class="view-button" id="catalog-view" type="button" aria-pressed="true" aria-controls="products">Товары</button>
+        <button class="view-button" id="orders-view" type="button" aria-pressed="false" aria-controls="orders">Заявки <span id="orders-count" hidden></span></button>
         <button class="view-button" id="gallery-view" type="button" aria-pressed="false" aria-controls="gallery">Фото и видео</button>
-        <button class="view-button" id="max-view" type="button" aria-pressed="false" aria-controls="settings">Заявки в MAX</button>
+        <button class="view-button" id="max-view" type="button" aria-pressed="false" aria-controls="settings">Настройки MAX</button>
       </nav>
+      <section id="orders" class="panel inbox" aria-labelledby="orders-title" hidden>
+        <div class="inbox-heading">
+          <div>
+            <h2 id="orders-title">Заявки с сайта</h2>
+            <p class="muted hint">Статус сохраняется сразу. Переписка в MAX остаётся в мессенджере.</p>
+          </div>
+          <button type="button" class="button outline" id="orders-refresh">Обновить</button>
+        </div>
+        <p id="orders-channel" class="inbox-channel"></p>
+        <div class="inbox-filters" role="group" aria-label="Статус заявки">
+          <button data-filter="" type="button" aria-pressed="true">Все</button>
+          <button data-filter="new" type="button" aria-pressed="false">Новые</button>
+          <button data-filter="working" type="button" aria-pressed="false">В работе</button>
+          <button data-filter="done" type="button" aria-pressed="false">Выполнены</button>
+        </div>
+        <p id="orders-status" class="hint" role="status" aria-live="polite"></p>
+        <div id="order-list"></div>
+        <div class="inbox-pager" id="orders-pager" hidden>
+          <button id="orders-prev" type="button" class="button outline">Назад</button>
+          <span id="orders-page"></span>
+          <button id="orders-next" type="button" class="button outline">Далее</button>
+        </div>
+        <button type="button" id="orders-clear" class="button danger" hidden>Очистить пробные заявки</button>
+      </section>
 
       <div id="products" class="catalog-layout">
         <aside class="panel product-sidebar" aria-labelledby="list-title">
@@ -1298,7 +1574,9 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
         <div id="media-list"></div>
       </section>
       <section id="settings" class="panel settings" aria-labelledby="settings-title" hidden>
-        <h2 id="settings-title">Заявки в MAX</h2>
+        <h2 id="settings-title">Связь через MAX</h2>
+        <p id="max-alerts" class="inbox-channel">Проверяем подключение уведомлений…</p>
+        <h3>Кнопка «Написать в MAX»</h3>
         <p class="muted">Ссылка на профиль откроет чат сразу. Если ссылки нет, покупатель сможет скопировать рабочий номер и найти вас в MAX.</p>
         <div class="field">
           <label for="max-url">Ссылка на профиль или чат</label>

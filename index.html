@@ -239,6 +239,26 @@ body:has(.media-viewer[open]) { overflow: hidden; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 13px; }
 .dialog-notice { padding: 9px 11px; margin: 12px 0 0; background: #fff0e7; color: #81320e; border-radius: 5px; }
 .copy-status { margin: 8px 0 0; min-height: 1.2em; color: var(--muted); font-size: .87rem; }
+.order-options { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+#order-dialog { width:min(550px,calc(100% - 24px)); max-height:calc(100dvh - 24px); }
+#order-info, #order-result { color:var(--muted); font-size:.96rem; line-height:1.45; }
+#order-info.review-note { background:var(--tint); padding:12px 14px; border-left:3px solid var(--orange); font-size:.91rem; }
+.order-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 14px; }
+.order-fields .wide {grid-column:1/-1}
+.order-fields label { font-size:.9rem; font-weight:650; }
+.order-fields input,.order-fields select { width:100%; min-width:0; margin-top:4px; background:white; border:1px solid #afbdd0; border-radius:6px; padding:9px 10px; height:45px; font:400 16px/1.35 "Segoe UI",sans-serif; color:var(--ink); text-overflow:ellipsis; }
+.order-fields input:read-only:not([type="number"]) { background:var(--tint); color:#53657c; }
+#order-website { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.order-agreement {display:flex; align-items:flex-start; gap:10px; margin:17px 0; color:var(--muted); font-size:.88rem; line-height:1.4;}
+.order-agreement input { width:18px; height:18px; margin:1px 0; flex:none; accent-color:var(--blue); }
+#order-error { color:#9c261d; font-size:.93rem; }
+#order-send {width:100%}
+#order-success .button { margin:4px 6px 0 0; }
+@media(max-width:500px){
+  .order-options .button { flex:1 1 190px; }
+  .order-fields {gap:9px;}
+  .order-fields label:has(#order-phone),.order-fields label:has(#order-name) {grid-column:1/-1;}
+}
 #max-by-phone { background: var(--tint); padding: 16px; border-radius: 8px; margin: 17px 0; }
 #max-find-title { font-size: 1rem; letter-spacing: -.015em; margin-bottom: 8px; }
 .max-phone-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -391,7 +411,7 @@ const categories = {
 };
 
 const main = document.querySelector('#main');
-const dialog = document.querySelector('.request-dialog');
+const dialog = document.querySelector('.request-dialog[aria-labelledby="request-title"]');
 const messageInput = document.querySelector('#request-message');
 const copyStatus = document.querySelector('#copy-status');
 const copyButton = document.querySelector('#copy-message');
@@ -649,7 +669,10 @@ function details(product) {
           <a class="text-link" href="?page=%2Frecommendations%2F">Подбор и обслуживание</a>
           <a class="text-link" href="?page=%2Fdelivery%2F">Доставка</a>
         </nav>
-        <button class="button button--primary" type="button" data-request data-product="${escapeHtml(product.id)}">Узнать цену и наличие</button>
+        <div class="order-options">
+          <button class="button button--primary" type="button" data-order>Оставить заявку</button>
+          <button class="button button--outline" type="button" data-request data-product="${escapeHtml(product.id)}">${contactPhone || maxDestination(maxUrl) ? 'Написать в MAX' : 'Связаться с продавцом'}</button>
+        </div>
         <div id="purchase-links"></div>
       </div>
     </div>
@@ -823,11 +846,14 @@ function contacts() {
       <div>
         <h2 class="section-title">Что указать в заявке</h2>
         <ol class="order-steps">
-          <li><strong>Выберите товар и размер.</strong> В карточке нажмите «Узнать цену и наличие».</li>
-          <li><strong>Уточните параметры.</strong> Укажите количество, модель установки и город доставки.</li>
-          <li><strong>Напишите продавцу.</strong> Скопируйте подготовленное сообщение и отправьте его в чате.</li>
+          <li><strong>Выберите товар и размер.</strong> В карточке нажмите «Оставить заявку».</li>
+          <li><strong>Заполните форму.</strong> Укажите количество, имя, телефон и город доставки.</li>
+          <li><strong>Сохраните номер заявки.</strong> Продавец свяжется с вами для уточнения цены и доставки. Для вопросов можно написать напрямую в MAX.</li>
         </ol>
-        <a class="text-link" href="?page=%2Fcatalog%2F">Перейти в каталог</a>
+        <div class="order-options">
+          ${products.length ? '<button class="button button--primary" type="button" data-order>Оставить заявку</button>' : ''}
+          <a class="text-link" href="?page=%2Fcatalog%2F">Перейти в каталог</a>
+        </div>
         ${storeLinks()}
       </div>
       <div class="order-panel">
@@ -1041,6 +1067,123 @@ function handleRequest(products, maxUrl, phone) {
   });
 }
 
+const reviewOrders = true;
+const sampleKey = 'burkomplekt-preview-orders-v1'
+function readSamples() {
+  try {
+    const data = JSON.parse(localStorage.getItem(sampleKey) || '[]')
+    if (Array.isArray(data)) return data
+  } catch {}
+  throw new Error('Включите сохранение данных в браузере для проверки заявок.')
+}
+function writeSamples(rows) {
+  try { localStorage.setItem(sampleKey,JSON.stringify(rows.slice(0,100))) }
+  catch { throw new Error('Браузер не разрешил сохранить пробную заявку.') }
+}
+async function submitOrder(payload) {
+  const product = products.find(p=>p.id === payload.productId)
+  const variant = product?.variants?.find(v=>v.id === payload.variantId)
+  if (!product || (product.variants?.length && !variant)) throw new Error('Проверьте товар и размер.')
+  const list = readSamples()
+  const id = (list[0]?.id || 0) + 1
+  // Only a product snapshot, quantity, timestamp and status are kept on the review site.
+  writeSamples([{id,product:product.name,variant:variant?.label || '',quantity:payload.quantity,
+    status:'new',created:Date.now()},...list])
+  return {id}
+}
+
+function installOrderForm() {
+  const byId = id => document.getElementById('order-'+id);
+  const launch = main.querySelector('[data-order]');
+  if (!launch) return;
+  const modal = byId('dialog'), form = byId('form'), error = byId('error');
+  const productField = byId('product'), size = byId('size'), send = byId('send');
+  const success = byId('success'), close = byId('close');
+  const selected = () => products.find(p=>p.id === productField.value);
+  let sending = false;
+  let requestId;
+  if (reviewOrders) {
+    byId('info').className = 'review-note';
+    byId('info').textContent = 'Пробная заявка с вымышленными контактами. Она появится только в этом браузере, продавцу ничего не уйдёт.';
+    byId('consent').textContent = 'Проверить отправку на примере вымышленных данных.';
+    send.textContent = 'Создать пробную заявку';
+    for (const id of ['name','phone','city']) byId(id).readOnly = true;
+  } else {
+    byId('name').autocomplete = 'name';
+    byId('phone').autocomplete = 'tel';
+    byId('city').autocomplete = 'address-level2';
+  }
+  function sizes(variantId) {
+    const item = selected();
+    const sizes = item?.variants || [];
+    size.replaceChildren(...sizes.map(v=>new Option(v.label,v.id)));
+    byId('size-field').hidden = !sizes.length;
+    size.disabled = !sizes.length;
+    if (sizes.length) size.value = variantId || item.defaultVariant || sizes[0].id;
+  }
+  productField.addEventListener('change',()=>sizes());
+  launch.addEventListener('click',()=>{
+    const card = main.querySelector('[data-product]')?.dataset || {};
+    form.reset();
+    productField.replaceChildren(...products.map(p=>new Option(p.name,p.id)));
+    if (card.product) productField.value = card.product;
+    sizes(card.variant);
+    if (reviewOrders) {
+      byId('name').value = 'Иван';
+      byId('phone').value = '+7 (000) 000-00-00';
+      byId('city').value = 'Казань';
+    }
+    requestId = crypto.randomUUID();
+    byId('title').textContent = 'Оставить заявку';
+    form.hidden = false;
+    error.hidden = success.hidden = true;
+    modal.showModal();
+    modal.scrollTop = 0;
+  });
+  close.addEventListener('click',()=>modal.close());
+  byId('done').addEventListener('click',()=>modal.close());
+  modal.addEventListener('cancel',e=>{if(sending) e.preventDefault()});
+  modal.addEventListener('close',()=>form.reset());
+  const fail = message => {
+    error.hidden = false;
+    error.textContent = message;
+    error.scrollIntoView({block:'nearest'});
+  };
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if (sending || !form.reportValidity()) return;
+    const payload = {
+      requestId, productId:productField.value,variantId:size.value || '',
+      quantity:Number(byId('qty').value),name:byId('name').value.trim(),phone:byId('phone').value.trim(),
+      city:byId('city').value.trim(),agreed:byId('agree').checked,website:byId('website').value
+    };
+    if (!payload.name || !payload.city) return fail('Укажите имя и город.');
+    if (!/^(?:\+?[1-9]\d{9,14}|0\d{9})$/.test(payload.phone.replace(/[\s()-]/g,''))) return fail('Проверьте номер телефона.');
+    error.hidden = true;
+    sending = true;
+    close.disabled = true;
+    form.inert = true;
+    const original = send.textContent;
+    send.textContent = 'Отправляем…';
+    try {
+      const {id} = await submitOrder(payload);
+      form.hidden = true;
+      success.hidden = false;
+      byId('title').textContent = reviewOrders ? 'Пробная заявка №'+id : 'Заявка №'+id+' принята';
+      byId('result').textContent = reviewOrders
+        ? 'Откройте раздел «Заявки», чтобы посмотреть карточку и изменить статус. Уведомление в MAX не отправлялось.'
+        : 'Спасибо! Продавец свяжется с вами по указанному телефону, чтобы уточнить цену и доставку.';
+      if (reviewOrders && location.protocol !== 'file:') {
+        byId('review-link').href = 'admin.html?view=orders';
+        byId('review-link').hidden = false;
+      }
+      modal.scrollTop = 0;
+      byId('done').focus();
+    } catch (reason) { fail(reason.message); }
+    finally { sending=false;close.disabled=false;form.inert=false;send.textContent=original; }
+  });
+}
+
 
 async function hasOwnerSession(){
   return sessionStorage.getItem('burkomplekt-review-tools') === 'on';
@@ -1119,6 +1262,7 @@ if (route.length === 0) {
 if (title) document.title = title + ' — Буркомплект';
 handleRequest(products, maxDestination(maxUrl), contactPhone);
 if (typeof window !== 'undefined') {
+  installOrderForm();
   updateOwnerTools();
   window.addEventListener('pageshow', event => {
     if (event.persisted) location.reload();
@@ -1173,6 +1317,34 @@ if (typeof window !== 'undefined') {
       </nav>
     </div>
   </footer>
+  <dialog id="order-dialog" class="request-dialog" aria-labelledby="order-title">
+    <div class="dialog-body">
+      <button class="dialog-close" id="order-close" aria-label="Закрыть форму" type="button">×</button>
+      <h2 id="order-title">Оставить заявку</h2>
+      <form id="order-form" method="post" autocomplete="off">
+        <p id="order-info">Оставьте контакты, чтобы продавец уточнил наличие, стоимость и доставку.</p>
+        <div class="order-fields">
+          <label class="wide">Товар<select id="order-product" required></select></label>
+          <label id="order-size-field">Размер<select id="order-size"></select></label>
+          <label>Количество<input id="order-qty" type="number" step="1" min="1" max="9999" inputmode="numeric" value="1" required></label>
+          <label>Имя<input id="order-name" maxlength="80" placeholder="Как к вам обращаться" required></label>
+          <label>Телефон<input id="order-phone" type="tel" inputmode="tel" maxlength="25" placeholder="+7 (___) ___-__-__" required></label>
+          <label class="wide">Город доставки<input id="order-city" maxlength="100" placeholder="Например, Ижевск" required></label>
+        </div>
+        <input id="order-website" type="text" tabindex="-1" aria-hidden="true" autocomplete="off">
+        <label class="order-agreement"><input id="order-agree" type="checkbox" required>
+          <span id="order-consent">Согласен на обработку моих данных для ответа на заявку и передачу заявки продавцу через MAX.</span>
+        </label>
+        <p id="order-error" role="alert" hidden></p>
+        <button class="button button--primary" id="order-send" type="submit">Отправить заявку</button>
+      </form>
+      <div id="order-success" role="status" hidden>
+        <p id="order-result"></p>
+        <a id="order-review-link" class="button button--primary" hidden>Открыть в админке</a>
+        <button class="button button--outline" id="order-done" type="button">Закрыть</button>
+      </div>
+    </div>
+  </dialog>
   <dialog class="request-dialog" aria-labelledby="request-title">
     <div class="dialog-body">
       <button class="dialog-close" aria-label="Закрыть" type="button">×</button>
