@@ -1,96 +1,1044 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Управление галереей — Буркомплект</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#102547;background:#f2f5f9;font:16px/1.5 "Segoe UI",Arial,sans-serif}
-header{background:#102547;color:white}header div,main{width:min(920px,92%);margin:auto}header div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header div{padding:18px 0}header a{color:white;font-weight:600}.brand{font-weight:850;font-size:1.16rem;letter-spacing:-.05em;text-decoration:none}.brand span{color:#ff8855}
-main{padding:36px 0 64px}h1,h2{line-height:1.1;letter-spacing:-.04em;margin:0}h1{font-size:clamp(2rem,4vw,2.9rem)}h2{font-size:1.5rem}
-section{margin-top:24px;padding:clamp(16px,4vw,32px);border:1px solid #dfe7ef;border-radius:9px;background:white}
-p{color:#465a76}li+li{margin-top:10px}ol{padding-left:24px;margin:20px 0 24px}li::marker{font-weight:700;color:#184589}
-main a{color:#184589}a{text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:3px solid #4374cb;outline-offset:3px}
-.action,button{display:inline-block;background:#fa652a;color:#171d29;font:inherit;font-weight:700;text-decoration:none;padding:12px 19px;border-radius:6px;border:0;cursor:pointer}
-.action:hover{background:#ff854d}button{background:#e8eff9;color:#184589;font-size:.95rem;padding:10px 14px}
-.note{margin:18px 0 0;font-size:.94rem}.list{margin-top:18px}.item{display:flex;align-items:center;gap:16px;padding:15px 0;border-top:1px solid #e1e7ef;overflow-wrap:anywhere}
-.item img,.item video{width:clamp(84px,24vw,155px);background:#102547;aspect-ratio:16/9;object-fit:contain;flex:none;border-radius:4px}
-.item strong{display:block;margin-bottom:5px}.item a{font-size:.92rem}
-</style>
-</head>
-<body>
-<header><div><a class="brand" href="./">БУР<span>КОМПЛЕКТ</span></a><a href="./?page=%2Fgallery%2F">Открыть галерею</a></div></header>
-<main>
-<h1>Управление галереей</h1>
-<p>Публиковать фото и видео могут только пользователи с правом записи в репозиторий сайта. Вход и подтверждение загрузки проходят на GitHub.</p>
-<section>
-  <h2>Как добавить фото или видео</h2>
-  <ol>
-    <li>Назовите файл так, как должна выглядеть подпись. Например, <strong>Буровой ключ 113 мм.jpg</strong>.</li>
-    <li>Нажмите «Загрузить на GitHub» и войдите в свой аккаунт. Выберите <strong>Choose your files</strong> и добавьте один или несколько файлов.</li>
-    <li>Нажмите <strong>Commit changes</strong>. Если появился запрос на подтверждение, ещё раз нажмите <strong>Commit changes</strong>. После сборки сайта материал появится в галерее.</li>
-  </ol>
-  <div class="bar">
-    <a class="action" href="https://github.com/qqqqqqq993/burkomplekt-preview/upload/main/gallery" target="_blank" rel="noopener noreferrer">Загрузить на GitHub</a>
-    <a href="https://github.com/qqqqqqq993/burkomplekt-preview/tree/main/gallery" target="_blank" rel="noopener noreferrer">Файлы галереи</a>
-  </div>
-  <p class="note">JPEG, PNG, WebP, GIF, AVIF, MP4 или WebM. До 25 МБ на файл. Используйте разные имена для новых материалов. Файл с тем же именем заменит предыдущий.</p>
-  <p class="note">Файлы и история изменений общедоступны. Загружайте только материалы для публикации. Фото товара из каталога редактируется отдельно.</p>
-</section>
-<section>
-  <div class="bar"><h2>Файлы в галерее</h2><button type="button" id="refresh">Обновить список</button></div>
-  <div class="list" aria-live="polite"></div>
-</section>
-</main>
-<script type="module">
-// File names are published by GitHub Pages from the gallery folder.
-async function loadAlbum() {
-  const res = await fetch('gallery.json', {cache:'no-store'});
-  if (!res.ok) throw new Error('Галерея ещё не опубликована.');
-  const files = await res.json();
-  return files.filter(file => typeof file === 'string' && /^[^/\\]+\.(?:png|jpe?g|webp|gif|avif|mp4|webm)$/i.test(file)).map(name => {
-    const url = 'gallery/' + encodeURIComponent(name);
-    const title = name.replace(/\.[^.]+$/, '').replace(/_+/g,' ').trim() || 'Без названия';
-    return {url, name, title};
-  });
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#102547">
+  <title>Управление каталогом — БУРКОМПЛЕКТ</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<style>:root {
+  color-scheme: light;
+  --ink: #102547;
+  --blue: #184589;
+  --orange: #fa652a;
+  --muted: #4f617b;
+  --canvas: #eff3f8;
+  --line: #d7dfea;
+  --white: #fff;
+  --danger: #a12928;
+  --focus: #1d5cb6;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  line-height: 1.5;
 }
 
-const list = document.querySelector('.list');
-const refresh = document.querySelector('#refresh');
-async function show() {
-  refresh.disabled = true;
-  list.textContent = 'Загружаем список…';
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 290px; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .58; }
+a { color: var(--blue); text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 3.2vw, 2.45rem); line-height: 1.18; letter-spacing: -.035em; }
+h2 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.02em; }
+h3 { font-size: 1.05rem; line-height: 1.4; margin-bottom: .85rem; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topbar { background: var(--ink); color: var(--white); }
+.topbar-inner, .shell { max-width: 1180px; margin: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
+.topbar-inner, .topbar-actions { display: flex; align-items: center; gap: 1.25rem; }
+.topbar-inner { justify-content: space-between; min-height: 4.65rem; }
+.topbar a, .header-button { color: var(--white); }
+.topbar :focus-visible { outline-color: #ff9771; }
+.wordmark { font-weight: 850; font-size: 1.07rem; letter-spacing: .075em; text-decoration: none; white-space: nowrap; }
+.wordmark span { color: #ff875a; }
+.topbar-actions { gap: clamp(.55rem, 2vw, 1.25rem); font-size: .9rem; }
+.header-button { min-height: 2.5rem; border: 1px solid #72849f; border-radius: .35rem; padding: .35rem .7rem; background: transparent; }
+.header-button:hover { background: #294164; }
+.shell { padding-block: clamp(1.5rem, 5vw, 3.5rem); }
+.loading { padding-block: 1rem; }
+.muted { color: var(--muted); }
+.hint { margin-top: .35rem; font-size: .875rem; }
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: .75rem; min-width: 0; }
+
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .55rem 1rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: .4rem;
+  color: var(--ink);
+  font-size: .925rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.25;
+}
+.button.primary { background: var(--orange); color: #211b19; }
+.button.primary:hover:not(:disabled) { background: #ff7b46; }
+.button.outline { color: var(--blue); border-color: #aebdd2; }
+.button.outline:hover:not(:disabled) { background: #edf4ff; border-color: var(--blue); }
+.button.danger { color: var(--danger); }
+.button.danger:hover:not(:disabled) { background: #fff0ef; }
+
+label { display: block; margin-bottom: .4rem; font-size: .9rem; font-weight: 650; }
+input:not([type="file"]), select, textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.8rem;
+  padding: .56rem .75rem;
+  border: 1px solid #aebdd2;
+  border-radius: .4rem;
+  background: var(--white);
+  color: var(--ink);
+}
+input::placeholder, textarea::placeholder { color: #566982; opacity: 1; }
+input:focus, select:focus, textarea:focus { border-color: var(--focus); }
+select {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 7 5 5 5-5' fill='none' stroke='%23102547' stroke-linecap='round' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position: right .7rem center;
+  background-repeat: no-repeat;
+}
+textarea { min-height: 6rem; resize: vertical; }
+.sign-in { width: min(100%, 31rem); margin: clamp(1rem, 5vw, 4rem) auto; padding: clamp(1.15rem, 4vw, 2.25rem); }
+.sign-in h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
+.sign-in .muted { margin: .65rem 0 1.25rem; }
+.sign-in .button { width: 100%; margin-top: 1rem; }
+.sign-in .notice { margin: 1rem 0 0; }
+
+.page-heading, .sidebar-title, .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.page-heading { margin-bottom: 1.5rem; }
+.page-heading .muted { margin-top: .35rem; }
+.views { display: flex; flex-wrap: wrap; gap: 1.25rem; border-bottom: 1px solid #c5d2e3; margin-bottom: 1.5rem; }
+.view-button { border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); min-height: 2.75rem; font-weight: 700; padding: .45rem .15rem; }
+.view-button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--orange); }
+.view-button:hover { color: var(--blue); }
+.notice { padding: .7rem 1rem; margin-bottom: 1rem; background: #e4efff; border: 1px solid #c4d6ef; border-radius: .4rem; overflow-wrap: anywhere; }
+.notice[data-type="error"] { color: #781d1c; background: #fff0ef; border-color: #efc5c2; }
+
+.catalog-layout { display: grid; grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+.product-sidebar { padding: 1rem; }
+.sidebar-title { margin-bottom: 1rem; }
+.sidebar-title .button { padding-inline: .7rem; }
+.product-list { max-height: 65vh; overflow-y: auto; margin: .75rem -.3rem 0; padding: .25rem .3rem; list-style: none; }
+.product-list li + li { margin-top: .3rem; }
+.product-option { display: block; width: 100%; min-height: 3.5rem; padding: .55rem .65rem; border: 1px solid transparent; border-radius: .45rem; color: var(--ink); background: transparent; text-align: left; overflow-wrap: anywhere; }
+.product-option:hover { background: #f0f5fb; }
+.product-option[aria-current="true"] { background: #e8f0fc; border-color: #c8d8ee; }
+.product-option span { display: block; font-weight: 700; }
+.product-option small { display: block; color: var(--muted); font-size: .85rem; }
+#empty-list { margin-top: .75rem; }
+.editor, .settings { padding: clamp(1rem, 2.5vw, 1.7rem); }
+.editor-empty .muted, .settings > .muted { margin-top: .45rem; }
+.editor-heading { margin-bottom: 1rem; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.field { margin-bottom: 1rem; }
+.editor-section { padding-top: 1.15rem; margin-top: 1.15rem; border-top: 1px solid var(--line); }
+.image-layout { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.preview { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #f2f6fb; border: 1px solid var(--line); border-radius: .4rem; }
+.preview p { padding: .4rem; text-align: center; font-size: .875rem; }
+.preview img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.image-actions { display: flex; flex-wrap: wrap; gap: .25rem .45rem; }
+.image-details .field { margin-block: .7rem 0; }
+.specs { display: grid; gap: .55rem; margin-bottom: .75rem; }
+.specs:empty { display: none; }
+.spec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: .5rem; }
+.spec .danger { padding-inline: .6rem; }
+.variant-hint { margin: -.4rem 0 .85rem; }
+.variants { display: grid; gap: .55rem; margin-bottom: .75rem; }
+.variants:empty { display: none; }
+.variant { border: 1px solid var(--line); border-radius: .4rem; }
+.variant summary { padding: .65rem .75rem; color: var(--blue); cursor: pointer; font-weight: 700; overflow-wrap: anywhere; }
+.variant summary:hover { background: #edf4ff; }
+.variant[open] summary { border-bottom: 1px solid var(--line); }
+.variant-body { padding: .75rem; }
+.variant-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .5rem; margin-bottom: .75rem; }
+.variant-controls .field { margin: 0; }
+.variant-controls .danger { padding-inline: .55rem; }
+.variant-body h4 { margin: 0 0 .55rem; font-size: .9rem; }
+.default-variant { max-width: 24rem; margin: .85rem 0 0; }
+.settings { max-width: 43rem; }
+.settings .field { margin-block: 1rem .75rem; }
+#publication .muted { margin: 12px 0; }
+#publication li { margin-bottom: 12px; }
+#publication ol { padding-left: 1.25rem; }
+#publication .button { text-decoration: none; }
+.media-row { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0,1fr) auto; gap: 1.2rem; align-items: center; }
+.media-row video, .media-row img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: var(--canvas); border-radius: .45rem; }
+.media-row label { display: grid; gap: .35rem; }
+@media(max-width: 650px) {
+  .media-row { grid-template-columns: 1fr; gap: .65rem; }
+  .media-row button { justify-self: start; }
+  .views { gap: .8rem; font-size: .9rem; }
+}
+
+@media (max-width: 760px) {
+  .catalog-layout { grid-template-columns: minmax(0, 1fr); }
+  .product-list { max-height: 15rem; }
+}
+
+@media (max-width: 490px) {
+  .topbar-inner { align-items: flex-start; flex-direction: column; justify-content: center; gap: .4rem; padding-block: .65rem; }
+  .topbar-actions { min-height: 2rem; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
+  .field-grid, .image-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .preview { margin-bottom: .75rem; max-width: 14rem; }
+  .spec .danger { padding-inline: .3rem; }
+  .spec input { padding-inline: .35rem; }
+  .variant-controls { grid-template-columns: minmax(0, 1fr); }
+  .variant-controls .danger { justify-self: start; }
+}
+#more-pictures { margin-block: 12px; flex-wrap: wrap; }
+#more-pictures img { display:block; object-fit:contain; height:88px; width:100px; border-radius:5px; background:#edf2f8; margin-bottom:5px; }
+</style>
+  <script type="module">
+const get = id => document.getElementById(id)
+
+const categories = {
+  klyuchi: 'Ключи и сегменты',
+  homuty: 'Столы и хомуты',
+  vrashchateli: 'Вращатели',
+}
+const imageTypes = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  avif: 'image/avif',
+  gif: 'image/gif',
+}
+const state = {
+  products: [],
+  gallery: [],
+  selected: null,
+  maxUrl: '',
+  dirty: false,
+  revision: 0,
+  uploading: false,
+  saving: false,
+  hosted: false,
+}
+
+const builtins = {"/assets/avito-0-0.webp":"./avito-0-0.webp","/assets/avito-0-1.webp":"./avito-0-1.webp","/assets/avito-0-2.webp":"./avito-0-2.webp","/assets/avito-0-3.webp":"./avito-0-3.webp","/assets/avito-0-4.webp":"./avito-0-4.webp","/assets/avito-1-0.webp":"./avito-1-0.webp","/assets/avito-1-1.webp":"./avito-1-1.webp","/assets/avito-1-2.webp":"./avito-1-2.webp","/assets/avito-1-3.webp":"./avito-1-3.webp","/assets/avito-1-4.webp":"./avito-1-4.webp","/assets/avito-1-5.jpg":"./avito-1-5.jpg","/assets/avito-1-6.webp":"./avito-1-6.webp","/assets/avito-1-7.webp":"./avito-1-7.webp","/assets/avito-2-0.webp":"./avito-2-0.webp","/assets/avito-2-1.webp":"./avito-2-1.webp","/assets/avito-2-2.webp":"./avito-2-2.webp","/assets/avito-2-3.jpg":"./avito-2-3.jpg","/assets/avito-2-4.webp":"./avito-2-4.webp","/assets/avito-2-5.webp":"./avito-2-5.webp","/assets/avito-3-0.webp":"./avito-3-0.webp","/assets/avito-3-1.webp":"./avito-3-1.webp","/assets/avito-3-2.webp":"./avito-3-2.webp","/assets/avito-3-3.webp":"./avito-3-3.webp","/assets/avito-3-4.webp":"./avito-3-4.webp","/assets/avito-3-5.webp":"./avito-3-5.webp","/assets/avito-3-6.webp":"./avito-3-6.webp","/assets/avito-4-0.webp":"./avito-4-0.webp","/assets/avito-4-1.webp":"./avito-4-1.webp","/assets/avito-4-2.webp":"./avito-4-2.webp","/assets/avito-4-3.webp":"./avito-4-3.webp","/assets/avito-4-4.webp":"./avito-4-4.webp","/assets/avito-4-5.webp":"./avito-4-5.webp","/assets/avito-5-0.webp":"./avito-5-0.webp","/assets/avito-5-1.webp":"./avito-5-1.webp","/assets/avito-5-2.webp":"./avito-5-2.webp","/assets/avito-5-3.webp":"./avito-5-3.webp","/assets/hero.jpg":"./hero.jpg","/assets/razmer.jpg":"./razmer.jpg","/assets/razmer.mp4":"./razmer.mp4","/assets/segmenty-113-ozon.png":"./segmenty-113-ozon.png"};
+let fileMap = Object.create(null);
+function photoUrl(src) {
+  if(typeof src !== 'string') return '';
+  if(/^\/assets\/[a-z0-9._-]+\.(?:avif|gif|jpe?g|png|webp|mp4)$/i.test(src)) return builtins[src] || '';
+  if(/^\/media\/[a-f0-9]{32}\.(?:avif|gif|jpe?g|png|webp)$/i.test(src) &&
+    /^data:image\/(?:jpeg|png|webp|avif|gif);base64,/i.test(fileMap[src]||'')) return fileMap[src];
+  if(/^gallery\/[^/\\]+\.(?:avif|gif|jpe?g|png|webp|mp4|webm)$/i.test(src)) return src;
+  return '';
+}
+async function fetchProducts(){
+  const response = await fetch('./products.json', {cache:'no-store'});
+  if(!response.ok) throw Error('Не удалось открыть данные каталога.');
+  const result = await response.json();
+  if(!Array.isArray(result.products) || !result.products.every(p=>
+    p && /^[a-z0-9-]+$/.test(p.id) && Object.hasOwn(categories,p.category) &&
+    typeof p.name==='string' && (!p.photos || Array.isArray(p.photos)) &&
+    (!p.variants || (Array.isArray(p.variants)&&p.variants.every(v=>v && /^[a-z0-9-]+$/.test(v.id))))
+  )) throw Error('Проверьте файл products.json.');
+  fileMap=Object.assign(Object.create(null),result.files||{});
+  return {products:result.products,maxUrl:result.maxUrl||''};
+}
+
+let draft;
+let exported = false;
+async function loadPublished() {
+  draft = await fetchProducts();
+  draft.gallery = [];
+  return draft;
+}
+function savePublication(products,maxUrl) {
+  const files = Object.create(null);
+  for (const product of products) {
+    for(const src of [product.image,...(product.photos||[])]) {
+      if (!src?.startsWith('/media/')) continue;
+      if (!photoUrl(src)) throw Error('Не найдено фото. Загрузите его ещё раз.');
+      files[src]=fileMap[src];
+    }
+  }
+  const blob = new Blob([JSON.stringify({products,maxUrl,files})], {type:'application/json'});
+  if(blob.size > 25*1024*1024) throw Error('Файл больше 25 МБ. Уменьшите размер загружаемых фотографий.');
+  const anchor = document.createElement('a');
+  anchor.href = URL.createObjectURL(blob);
+  anchor.download = 'products.json';
+  anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+  draft={products,maxUrl,gallery:[]};
+  exported = true;
+  setView('publish');
+}
+async function attachPhoto(body) {
+  const ext = Object.keys(imageTypes).find(k=>imageTypes[k]===body.type);
+  if(!ext) throw Error('Неизвестный формат файла.');
+  const url='/media/'+crypto.randomUUID().replaceAll('-','')+'.'+ext;
+  const src='data:'+body.type+';base64,'+body.data;
+  const sample=new Image();
+  sample.src=src;
+  await sample.decode().catch(()=>{throw Error('Не удалось открыть изображение.')});
+  fileMap[url]=src;
+  return {url};
+}
+
+function showNotice(message = '', type = '', id = 'status') {
+  const notice = get(id)
+  notice.dataset.type = type
+  notice.textContent = message
+  notice.hidden = !message
+}
+
+function setView(view) {
+  for (const [tab, panel] of [['catalog','products'],['gallery','gallery'],['max','settings'],['publish','publication']]) {
+    get(tab + '-view').setAttribute('aria-pressed', String(view === tab))
+    get(panel).hidden = view !== tab
+  }
+  if (view !== 'gallery') {
+    for (const video of get('media-list').querySelectorAll('video')) video.pause?.()
+  }
+}
+
+
+function updateSaveStatus() {
+  get('save').disabled = !state.dirty || state.saving || state.uploading
+  get('save').textContent = state.saving ? 'Сохраняем…' : 'Скачать изменения'
+  get('draft-status').textContent = state.dirty ? 'Есть несохранённые изменения' : (exported?'Файл скачан. Подтвердите публикацию на GitHub.':'Открыта опубликованная версия')
+  get('logout').disabled = state.saving || state.uploading
+  
+  get('choose-photo').disabled = state.uploading
+}
+
+function markChanged() {
+  state.dirty = true
+  state.revision += 1
+  if (!state.uploading) showNotice()
+  updateSaveStatus()
+}
+
+function currentProduct() {
+  return state.products.find(product => product.id === state.selected)
+}
+
+function createId(prefix) {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+function renderList() {
+  const query = get('search').value.trim().toLocaleLowerCase('ru-RU')
+  const list = get('product-list')
+  list.replaceChildren()
+
+  for (const product of state.products) {
+    const name = product.name.trim() || 'Новый товар'
+    const category = categories[product.category]
+    if (!`${name} ${category}`.toLocaleLowerCase('ru-RU').includes(query)) continue
+
+    const item = document.createElement('li')
+    const button = document.createElement('button')
+    const title = document.createElement('span')
+    const subtitle = document.createElement('small')
+    button.type = 'button'
+    button.className = 'product-option'
+    button.dataset.id = product.id
+    title.textContent = name
+    subtitle.textContent = category
+    button.append(title, subtitle)
+    button.addEventListener('click', () => selectProduct(product.id))
+    item.append(button)
+    list.append(item)
+  }
+  get('empty-list').hidden = list.childElementCount > 0
+  updateListSelection()
+}
+
+function updateListSelection() {
+  for (const button of get('product-list').querySelectorAll('button')) {
+    if (button.dataset.id === state.selected) button.setAttribute('aria-current', 'true')
+    else button.removeAttribute('aria-current')
+  }
+}
+
+function selectProduct(id) {
+  state.selected = id
+  updateListSelection()
+  renderEditor()
+}
+
+
+function renderImage(product) {
+  const photo = get('image-preview')
+  const empty = get('image-empty')
+  photo.hidden = !product.image
+  photo.alt = product.alt || product.name
+  empty.hidden = Boolean(product.image)
+  empty.textContent = 'Фото не загружено'
+  if (product.image) photo.setAttribute('src', photoUrl(product.image))
+  else photo.removeAttribute('src')
+  get('remove-photo').hidden = !product.image
+  get('choose-photo').textContent = product.image ? 'Заменить фото' : 'Загрузить фото'
+  get('choose-photo').disabled = state.uploading
+  get('remove-photo').disabled = state.uploading
+  const extra = get('more-pictures')
+  extra.replaceChildren()
+  get('more-button').disabled = state.uploading || (product.photos || []).length >= 15
+  for (const [i,url] of (product.photos || []).entries()) {
+    const block = document.createElement('div')
+    const img = document.createElement('img')
+    img.src = photoUrl(url)
+    img.alt = 'Ракурс ' + (i+1)
+    const drop = document.createElement('button')
+    drop.type = 'button'
+    drop.textContent = 'Убрать'
+    drop.className = 'button danger'
+    drop.addEventListener('click', () => {
+      product.photos.splice(i,1)
+      markChanged()
+      renderImage(product)
+    })
+    block.append(img, drop)
+    extra.append(block)
+  }
+}
+
+function renderSpecs(specs, container, addButton) {
+  container.replaceChildren()
+
+  specs.forEach((spec, index) => {
+    const row = document.createElement('div')
+    row.className = 'spec'
+
+    for (const [key, placeholder, label, maxLength] of [
+      ['label', 'Название', 'Название характеристики', 60],
+      ['value', 'Значение', 'Значение характеристики', 180],
+    ]) {
+      const field = document.createElement('input')
+      field.value = spec[key]
+      field.maxLength = maxLength
+      field.placeholder = placeholder
+      field.setAttribute('aria-label', `${label} ${index + 1}`)
+      field.addEventListener('input', () => {
+        spec[key] = field.value
+        markChanged()
+      })
+      row.append(field)
+    }
+
+    const remove = document.createElement('button')
+    remove.type = 'button'
+    remove.className = 'button danger'
+    remove.textContent = 'Убрать'
+    remove.setAttribute('aria-label', `Убрать характеристику ${index + 1}`)
+    remove.addEventListener('click', () => {
+      specs.splice(index, 1)
+      markChanged()
+      renderSpecs(specs, container, addButton)
+      const next = container.children[index]?.querySelector('input')
+      const focusTarget = next || addButton
+      focusTarget.focus()
+    })
+    row.append(remove)
+    container.append(row)
+  })
+  addButton.disabled = specs.length >= 15
+}
+
+function addSpec(specs, container, addButton) {
+  if (specs.length >= 15) return
+  specs.push({ label: '', value: '' })
+  markChanged()
+  renderSpecs(specs, container, addButton)
+  container.lastElementChild.querySelector('input').focus()
+}
+
+function variantName(variant) {
+  return variant.label.trim() || 'Новый типоразмер'
+}
+
+function updateVariantControls(product) {
+  const select = get('default-variant')
+  get('default-variant-field').hidden = product.variants.length === 0
+  get('add-variant').disabled = product.variants.length >= 40
+  select.replaceChildren()
+  const options = [['', 'Первый в списке'], ...product.variants.map(item => [item.id, variantName(item)])]
+  for (const [value, label] of options) {
+    const option = document.createElement('option')
+    option.value = value
+    option.textContent = label
+    select.append(option)
+  }
+  select.value = product.defaultVariant || ''
+}
+
+function renderVariant(product, variant) {
+  const details = document.createElement('details')
+  details.className = 'variant'
+  const summary = document.createElement('summary')
+  summary.textContent = variantName(variant)
+  const body = document.createElement('div')
+  body.className = 'variant-body'
+  const controls = document.createElement('div')
+  controls.className = 'variant-controls'
+  const field = document.createElement('div')
+  field.className = 'field'
+  const label = document.createElement('label')
+  const input = document.createElement('input')
+  input.id = `variant-label-${variant.id}`
+  input.maxLength = 80
+  input.value = variant.label
+  input.placeholder = 'Например, 113 мм'
+  label.htmlFor = input.id
+  label.textContent = 'Название типоразмера'
+  input.addEventListener('input', () => {
+    variant.label = input.value
+    summary.textContent = variantName(variant)
+    updateVariantControls(product)
+    markChanged()
+  })
+  field.append(label, input)
+
+  const remove = document.createElement('button')
+  remove.type = 'button'
+  remove.className = 'button danger'
+  remove.textContent = 'Удалить типоразмер'
+  remove.addEventListener('click', () => {
+    product.variants.splice(product.variants.indexOf(variant), 1)
+    if (product.defaultVariant === variant.id) delete product.defaultVariant
+    details.remove()
+    updateVariantControls(product)
+    markChanged()
+    get('add-variant').focus()
+  })
+  controls.append(field, remove)
+
+  const specsTitle = document.createElement('h4')
+  specsTitle.textContent = 'Характеристики типоразмера'
+  const specs = document.createElement('div')
+  specs.id = `variant-specs-${variant.id}`
+  specs.className = 'specs'
+  const addButton = document.createElement('button')
+  addButton.type = 'button'
+  addButton.className = 'button outline'
+  addButton.textContent = 'Добавить характеристику'
+  addButton.addEventListener('click', () => addSpec(variant.specs, specs, addButton))
+  renderSpecs(variant.specs, specs, addButton)
+  body.append(controls, specsTitle, specs, addButton)
+  details.append(summary, body)
+  return details
+}
+
+function renderVariants(product) {
+  get('variants').replaceChildren(...product.variants.map(variant => renderVariant(product, variant)))
+  updateVariantControls(product)
+}
+
+function renderEditor() {
+  const product = currentProduct()
+  get('editor-empty').hidden = Boolean(product)
+  get('product-form').hidden = !product
+  if (!product) return
+
+  get('product-name').value = product.name
+  get('category').value = product.category
+  get('description').value = product.description
+  get('avito-link').value = product.avito || ''
+  get('image-alt').value = product.alt
+  renderImage(product)
+  renderSpecs(product.specs, get('specs'), get('add-spec'))
+  renderVariants(product)
+}
+
+function validMaxUrl(value) {
   try {
-    const entries = await loadAlbum();
-    list.replaceChildren();
-    if (!entries.length) list.textContent = 'Дополнительных материалов пока нет.';
-    for (const {title,url} of entries) {
-      const row = document.createElement('div');
-      row.className = 'item';
-      const video = /\.(mp4|webm)$/i.test(url);
-      const media = document.createElement(video ? 'video' : 'img');
-      if (video) { media.preload='metadata'; media.muted=true; media.playsInline=true; }
-      else { media.alt=''; media.loading='lazy'; }
-      media.src=url+(video?'#t=0.1':'');
-      const info=document.createElement('div');
-      const caption=document.createElement('strong');
-      caption.textContent=title;
-      const link=document.createElement('a');
-      link.href='https://github.com/qqqqqqq993/burkomplekt-preview/blob/main/'+url;
-      link.target='_blank'; link.rel='noopener noreferrer';
-      link.textContent='Управлять файлом на GitHub';
-      info.append(caption,link);
-      row.append(media,info); list.append(row);
+    const url = new URL(value)
+    if (url.protocol === 'https:' && ['max.ru', 'www.max.ru'].includes(url.hostname) &&
+        !url.port && !url.username && !url.password && url.pathname !== '/') {
+      return url.href
     }
   } catch {
-    list.textContent='Список пока недоступен. Проверьте публикацию на GitHub и обновите список через несколько минут.';
-  } finally { refresh.disabled = false; }
+    return ''
+  }
+  return ''
 }
-refresh.addEventListener('click',show);
-show();
+
+function updateMaxPreview() {
+  const link = get('preview-max')
+  const url = validMaxUrl(state.maxUrl.trim())
+  link.hidden = !url
+  if (url) link.href = url
+  else link.removeAttribute('href')
+}
+
+async function openWorkspace() {
+  const catalog = await loadPublished()
+  state.gallery = catalog.gallery ?? [{url:'/assets/razmer.mp4', title:'Как выбрать размер в карточке товара'}]
+
+  const editableSpecs = specs => Object.entries(specs || {}).map(([label, value]) => ({label, value}))
+  state.products = catalog.products.map(product => ({
+    ...product,
+    specs: editableSpecs(product.specs),
+    variants: (product.variants || []).map(variant => ({ ...variant, specs: editableSpecs(variant.specs) })),
+  }))
+  state.maxUrl = catalog.maxUrl || ''
+  state.selected = state.products[0]?.id || null
+  state.dirty = false
+  get('search').value = ''
+  get('max-url').value = state.maxUrl
+  updateMaxPreview()
+  updateSaveStatus()
+  renderList()
+  renderEditor()
+  setView('catalog')
+  showNotice()
+  get('workspace').hidden = false; get('loading').hidden = true
+}
+
+function productValidationError(product, message, fieldId) {
+  get('search').value = ''
+  setView('catalog')
+  selectProduct(product.id)
+  renderList()
+  const field = get(fieldId)
+  const variant = field.closest('details')
+  if (variant) variant.open = true
+  const focusTarget = field.querySelector('input') || field
+  focusTarget.focus()
+  showNotice(message, 'error')
+}
+
+function serializeSpecs(specs) {
+  const entries = []
+  const labels = new Set()
+  for (const spec of specs) {
+    const label = spec.label.trim()
+    const value = spec.value.trim()
+    const key = label.toLocaleLowerCase('ru-RU')
+    if (!label && !value) continue
+    if (!label || !value || labels.has(key)) return null
+    labels.add(key)
+    entries.push([label, value])
+  }
+  return Object.fromEntries(entries)
+}
+
+async function saveDraft() {
+  if (state.saving || state.uploading || !state.dirty) return
+  const maxInput = state.maxUrl.trim()
+  const maxUrl = validMaxUrl(maxInput)
+  if (maxInput && !maxUrl) {
+    setView('max')
+    get('max-url').focus()
+    showNotice('Укажите ссылку на чат, начинающуюся с https://max.ru/.', 'error')
+    return
+  }
+
+  const products = []
+  for (const [i, item] of state.gallery.entries()) {
+    if (!item.title.trim()) {
+      setView('gallery')
+      get('media-list').children[i].querySelector('input').focus()
+      showNotice('Укажите подпись к фото или видео.', 'error')
+      return
+    }
+  }
+  for (const product of state.products) {
+    const name = product.name.trim()
+    if (product.avito && !/^https:\/\/(?:www\.)?avito\.ru\/[a-z0-9_/-]+_\d+$/i.test(product.avito)) {
+      productValidationError(product, 'Вставьте прямую ссылку на объявление Авито.', 'avito-link')
+      return
+    }
+    if (!name) {
+      productValidationError(product, 'Укажите название товара.', 'product-name')
+      return
+    }
+    const specs = serializeSpecs(product.specs)
+    if (!specs) {
+      productValidationError(product, `Для товара «${name}» укажите название и значение каждой характеристики. Названия должны быть уникальными.`, 'specs')
+      return
+    }
+    const { variants, defaultVariant, ...fields } = product
+    const sizes = []
+    for (const variant of variants) {
+      const label = variant.label.trim()
+      if (!label) {
+        productValidationError(product, `Укажите название типоразмера для товара «${name}».`, `variant-label-${variant.id}`)
+        return
+      }
+      const variantSpecs = serializeSpecs(variant.specs)
+      if (!variantSpecs) {
+        productValidationError(product, `Для типоразмера «${label}» укажите название и значение каждой характеристики. Названия должны быть уникальными.`, `variant-specs-${variant.id}`)
+        return
+      }
+      sizes.push({ ...variant, label, specs: variantSpecs })
+    }
+    products.push({
+      ...fields,
+      name,
+      description: product.description.trim(),
+      alt: product.alt.trim(),
+      specs,
+      ...(sizes.length ? { variants: sizes } : {}),
+      ...(defaultVariant ? { defaultVariant } : {}),
+    })
+  }
+
+  const revision = state.revision
+  state.saving = true
+  updateSaveStatus()
+  showNotice('Сохраняем каталог…')
+  try {
+    savePublication(products,maxUrl)
+    if (revision === state.revision) state.dirty = false
+    showNotice(state.dirty ? 'Каталог обновлён. Последние правки нужно сохранить отдельно.' : 'Файл подготовлен. Загрузите его на GitHub, чтобы опубликовать изменения.')
+  } catch (error) {
+    showNotice(error.message, 'error')
+  } finally {
+    state.saving = false
+    updateSaveStatus()
+  }
+}
+
+
+async function uploadFile(file, gallery = false, extra = false) {
+  const product = gallery ? null : currentProduct()
+  if (!file || (!product && !gallery) || state.uploading) return
+  const types = gallery ? {...imageTypes, mp4: 'video/mp4', webm: 'video/webm'} : imageTypes
+  const ext = file.name.split('.').at(-1).toLowerCase()
+  const mime = Object.values(types).includes(file.type) ? file.type : Object.hasOwn(types, ext) ? types[ext] : ''
+  const video = mime.startsWith('video/')
+  if (!mime || file.size === 0 || file.size > (video ? 25 : 6) * 1024 * 1024) {
+    showNotice(gallery ? 'Выберите фото до 6 МБ или видео MP4 или WebM до 25 МБ.' : 'Выберите файл JPEG, PNG, WebP, AVIF или GIF размером до 6 МБ.', 'error')
+    return
+  }
+
+  state.uploading = true
+  updateSaveStatus()
+  if (product) renderImage(product)
+  showNotice(video ? 'Загружаем видео…' : 'Загружаем фотографию…')
+  try {
+    const data = video ? null : await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.addEventListener('load', () => resolve(reader.result.split(',')[1]))
+      reader.addEventListener('error', () => reject(new Error('Не удалось прочитать файл.')))
+      reader.readAsDataURL(file)
+    })
+    const body = video ? file.slice(0, file.size, mime) : { name: file.name, type: mime, data }
+    const { url } = await attachPhoto(body)
+    if (state.products.includes(product)) {
+      if (extra) (product.photos ||= []).push(url)
+      else product.image = url
+      markChanged()
+      showNotice('Фото добавлено в редактор. Скачайте изменения и подтвердите публикацию.')
+    } else {
+      showNotice()
+    }
+  } catch (error) {
+    showNotice(error.message, 'error')
+  } finally {
+    state.uploading = false
+    updateSaveStatus()
+    if (currentProduct()) renderImage(currentProduct())
+  }
+}
+
+
+get('catalog-view').addEventListener('click', () => setView('catalog'))
+get('publish-view').addEventListener('click', () => setView('publish'))
+get('export-data').addEventListener('click',()=>{if(state.dirty) return saveDraft(); try{savePublication(draft.products,draft.maxUrl)} catch(error){showNotice(error.message,'error')}})
+get('gallery-view').addEventListener('click', () => setView('gallery'))
+
+get('max-view').addEventListener('click', () => setView('max'))
+get('save').addEventListener('click', saveDraft)
+get('search').addEventListener('input', renderList)
+get('max-url').addEventListener('input', event => {
+  state.maxUrl = event.target.value
+  updateMaxPreview()
+  markChanged()
+})
+
+get('add-product').addEventListener('click', () => {
+  const product = {
+    id: createId('tovar'),
+    category: 'klyuchi',
+    name: '',
+    description: '',
+    image: '',
+    alt: '',
+    specs: [],
+    variants: [],
+  }
+  state.products.unshift(product)
+  get('search').value = ''
+  markChanged()
+  selectProduct(product.id)
+  renderList()
+  get('product-name').focus()
+})
+
+get('delete-product').addEventListener('click', () => {
+  const product = currentProduct()
+  if (!product || !window.confirm(`Удалить «${product.name.trim() || 'Новый товар'}» из каталога?`)) return
+  const index = state.products.indexOf(product)
+  state.products.splice(index, 1)
+  const next = state.products[index] || state.products[index - 1]
+  markChanged()
+  selectProduct(next?.id || null)
+  renderList()
+  get('add-product').focus()
+})
+
+for (const [id, key] of Object.entries({
+  'product-name': 'name',
+  category: 'category',
+  description: 'description',
+  'avito-link': 'avito',
+  'image-alt': 'alt',
+})) {
+  get(id).addEventListener('input', event => {
+    const product = currentProduct()
+    if (!product) return
+    product[key] = key === 'avito' ? event.target.value.trim().split(/[?#]/)[0] : event.target.value
+    if (key === 'name' || key === 'category') renderList()
+    if (key === 'alt') get('image-preview').alt = product.alt || product.name
+    markChanged()
+  })
+}
+
+get('product-form').addEventListener('submit', event => {
+  event.preventDefault()
+  saveDraft()
+})
+get('add-spec').addEventListener('click', () => {
+  const product = currentProduct()
+  if (product) addSpec(product.specs, get('specs'), get('add-spec'))
+})
+get('add-variant').addEventListener('click', () => {
+  const product = currentProduct()
+  if (!product || product.variants.length >= 40) return
+  const variant = { id: createId('razmer'), label: '', specs: [] }
+  product.variants.push(variant)
+  const details = renderVariant(product, variant)
+  get('variants').append(details)
+  details.open = true
+  updateVariantControls(product)
+  markChanged()
+  details.querySelector('input').focus()
+})
+get('default-variant').addEventListener('change', event => {
+  const product = currentProduct()
+  if (!product) return
+  if (event.target.value) product.defaultVariant = event.target.value
+  else delete product.defaultVariant
+  markChanged()
+})
+get('choose-photo').addEventListener('click', () => get('image-file').click())
+get('more-button').addEventListener('click', () => get('more-file').click())
+get('more-file').addEventListener('change', event => {
+  const file = event.target.files[0]
+  event.target.value = ''
+  return uploadFile(file, false, true)
+})
+get('image-file').addEventListener('change', event => {
+  const file = event.target.files[0]
+  event.target.value = ''
+  uploadFile(file)
+})
+get('remove-photo').addEventListener('click', () => {
+  const product = currentProduct()
+  if (!product) return
+  product.image = ''
+  markChanged()
+  renderImage(product)
+  get('choose-photo').focus()
+})
+get('image-preview').addEventListener('error', () => {
+  const photo = get('image-preview')
+  if (photo.hidden) return
+  photo.hidden = true
+  get('image-empty').textContent = 'Фото не открывается'
+  get('image-empty').hidden = false
+})
+window.addEventListener('beforeunload', event => {
+  if (!state.dirty) return
+  event.preventDefault()
+  event.returnValue = ''
+})
+
+try { await openWorkspace() } catch(error) { get('loading').textContent=error.message+' Обновите страницу.' }
 </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="?page=%2F" aria-label="Буркомплект, главная"><span>БУР</span>КОМПЛЕКТ</a>
+      <div class="topbar-actions">
+        <a href="?page=%2Fcatalog%2F">Открыть каталог</a>
+        <button id="logout" class="header-button" type="button" hidden>Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <p id="loading" class="loading" role="status">Загружаем каталог…</p>
+
+    
+<section id="workspace" aria-labelledby="page-title" hidden>
+      <div class="page-heading">
+        <div>
+          <h1 id="page-title">Управление каталогом</h1>
+          <p id="draft-status" class="muted">Каталог сохранён</p>
+        </div>
+        <button id="save" class="button primary" type="button" disabled>Скачать изменения</button>
+      </div>
+      <p class="muted">Правки сохраняются в файл на вашем устройстве. Для публикации нужен доступ к репозиторию сайта на GitHub.</p><nav class="views" aria-label="Разделы панели управления">
+        <button class="view-button" id="catalog-view" type="button" aria-pressed="true" aria-controls="products">Товары</button>
+        <button class="view-button" id="gallery-view" type="button" aria-pressed="false" aria-controls="gallery">Фото и видео</button>
+        <button class="view-button" id="max-view" type="button" aria-pressed="false" aria-controls="settings">Заявки в MAX</button>
+        <button class="view-button" id="publish-view" type="button" aria-pressed="false" aria-controls="publication">Публикация</button>
+      </nav>
+      <p id="status" class="notice" role="status" aria-live="polite" hidden></p>
+
+      <div id="products" class="catalog-layout">
+        <aside class="panel product-sidebar" aria-labelledby="list-title">
+          <div class="sidebar-title">
+            <h2 id="list-title">Все товары</h2>
+            <button id="add-product" class="button outline" type="button">Добавить</button>
+          </div>
+          <label class="visually-hidden" for="search">Поиск по товарам</label>
+          <input id="search" type="search" placeholder="Поиск по названию" autocomplete="off">
+          <ul id="product-list" class="product-list"></ul>
+          <p id="empty-list" class="muted" hidden>Товары не найдены.</p>
+        </aside>
+
+        <section class="panel editor" aria-label="Карточка товара">
+          <div id="editor-empty" class="editor-empty">
+            <h2>Карточка товара</h2>
+            <p class="muted">Выберите товар из списка или добавьте новый.</p>
+          </div>
+          <form id="product-form" hidden>
+            <div class="editor-heading">
+              <h2>Карточка товара</h2>
+              <button id="delete-product" class="danger button" type="button">Удалить товар</button>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="product-name">Название</label>
+                <input id="product-name" maxlength="120" required>
+              </div>
+              <div class="field">
+                <label for="category">Категория</label>
+                <select id="category">
+                  <option value="klyuchi">Ключи и сегменты</option>
+                  <option value="homuty">Столы и хомуты</option>
+                  <option value="vrashchateli">Вращатели</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="description">Описание</label>
+              <textarea id="description" rows="4" maxlength="2000"></textarea>
+            </div>
+            <div class="field">
+              <label for="avito-link">Ссылка на объявление Авито</label>
+              <input id="avito-link" type="url" maxlength="400" placeholder="https://www.avito.ru/…">
+              <p class="muted hint">Чтобы показать цену, добавьте характеристику «Цена на Авито» в товар или в нужный типоразмер.</p>
+            </div>
+            <div class="editor-section">
+              <h3>Фотография товара</h3>
+              <div class="image-layout">
+                <div class="preview" id="preview">
+                  <p id="image-empty" class="muted">Фото не загружено</p>
+                  <img id="image-preview" alt="" hidden>
+                </div>
+                <div class="image-details">
+                  <div class="image-actions">
+                    <button id="choose-photo" class="button outline" type="button">Загрузить фото</button>
+                    <button id="remove-photo" class="button danger" type="button" hidden>Убрать фото</button>
+                    <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" aria-label="Выбрать файл фотографии" hidden>
+                  </div>
+                  <p class="muted hint">JPEG, PNG, WebP, AVIF или GIF до 6 МБ.</p>
+                  <div class="field">
+                    <label for="image-alt">Что на фото</label>
+                    <input id="image-alt" maxlength="160" placeholder="Краткое описание изображения">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="editor-section">
+              <h3>Дополнительные фотографии</h3>
+              <div id="more-pictures" class="image-actions"></div>
+              <button type="button" class="button outline" id="more-button">Добавить ракурс</button>
+              <input id="more-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden>
+            </div>
+            <div class="editor-section">
+              <h3>Характеристики</h3>
+              <div id="specs" class="specs"></div>
+              <button id="add-spec" class="button outline" type="button">Добавить характеристику</button>
+            </div>
+            <div class="editor-section">
+              <h3>Типоразмеры</h3>
+              <p class="muted hint variant-hint">Добавьте типоразмеры, между которыми покупатель сможет переключаться в карточке товара.</p>
+              <div id="variants" class="variants"></div>
+              <button id="add-variant" class="button outline" type="button">Добавить типоразмер</button>
+              <div id="default-variant-field" class="field default-variant" hidden>
+                <label for="default-variant">Начальный типоразмер</label>
+                <select id="default-variant"></select>
+              </div>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section id="gallery" class="panel editor" aria-labelledby="gallery-title" hidden>
+        <div class="editor-heading">
+          <h2 id="gallery-title">Фото и видео</h2>
+          <a href="?page=%2Fgallery%2F" target="_blank" rel="noopener">Открыть галерею</a>
+        </div>
+        <p>Фотографии из карточек появляются в галерее автоматически. Дополнительные материалы загружаются в папку галереи на GitHub. Название файла станет подписью под фото или видео.</p>
+<div class="image-actions">
+  <a class="button primary" href="https://github.com/qqqqqqq993/burkomplekt-preview/upload/main/gallery" target="_blank" rel="noopener noreferrer">Добавить фото или видео ↗</a>
+  <a class="button outline" href="https://github.com/qqqqqqq993/burkomplekt-preview/tree/main/gallery" target="_blank" rel="noopener noreferrer">Управлять файлами ↗</a>
+</div>
+<p class="muted">Выберите <strong>Choose your files</strong>, добавьте файлы до 25 МБ каждый и подтвердите кнопкой <strong>Commit changes</strong>. Файл с совпадающим именем заменит прежний.</p>
+<div id="media-list"></div>
+</section>
+<section id="publication" class="panel editor" aria-labelledby="publish-title" hidden><h2 id="publish-title">Публикация на GitHub Pages</h2>
+<p>Правки в редакторе видны только вам. Опубликовать их может владелец сайта или редактор с правом записи на GitHub.</p>
+<ol>
+  <li>Нажмите «Скачать изменения». Один файл <strong>products.json</strong> содержит товары, размеры, загруженные фото и ссылку MAX.</li>
+  <li>Перейдите по кнопке ниже, войдите на GitHub и нажмите <strong>Choose your files</strong>. Выберите скачанный файл. Если браузер добавил к имени номер, верните имя <strong>products.json</strong>.</li>
+  <li>Проверьте имя файла и нажмите <strong>Commit changes</strong>. Дождитесь публикации и откройте каталог. Обновите редактор перед следующей правкой.</li>
+</ol>
+<div class="image-actions">
+  <button type="button" class="button outline" id="export-data">Скачать ещё раз</button>
+  <a class="button primary" href="https://github.com/qqqqqqq993/burkomplekt-preview/upload/main" rel="noopener noreferrer" target="_blank">Опубликовать через GitHub ↗</a>
+  <a class="button outline" href="?page=%2Fcatalog%2F" target="_blank" rel="noopener">Проверить каталог</a>
+</div>
+<p class="muted hint">Всё, что опубликовано, включая историю изменений, доступно посетителям. Не добавляйте личную информацию. GitHub принимает файл размером до 25 МБ.</p>
+</section>
+<section id="settings" class="panel settings" aria-labelledby="settings-title" hidden>
+        <h2 id="settings-title">Заявки в MAX</h2>
+        <p class="muted">Кнопки заявки в каталоге будут открывать этот чат.</p>
+        <div class="field">
+          <label for="max-url">Ссылка на чат</label>
+          <input id="max-url" type="url" inputmode="url" maxlength="400" placeholder="https://max.ru/…" aria-describedby="max-hint">
+          <p id="max-hint" class="muted hint">Вставьте полную ссылку, которую можно открыть в MAX.</p>
+        </div>
+        <a id="preview-max" target="_blank" rel="noopener noreferrer" hidden>Проверить ссылку</a>
+      </section>
+    </section>
+  </main>
 </body>
 </html>
