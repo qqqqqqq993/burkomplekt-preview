@@ -214,7 +214,6 @@ body:has(.media-viewer[open]) { overflow: hidden; }
 .site-footer nav { display: flex; gap: 20px; flex-wrap: wrap; padding-top: 3px; }
 .site-footer nav a { font-size: .91rem; }
 .site-footer nav a:hover { text-decoration: underline; }
-.owner-link { display: inline-flex; gap: 6px; align-items: center; color: #c1ccdf; }
 .owner-tools { background: var(--navy); color: white; font-size: .9rem; }
 .owner-tools .shell { display: flex; align-items: center; gap: 8px 22px; min-height: 46px; flex-wrap: wrap; padding-block: 4px; }
 .owner-tools a, .owner-tools button { padding: 8px 0; line-height: 1.35; }
@@ -1171,12 +1170,8 @@ function installOrderForm() {
       success.hidden = false;
       byId('title').textContent = reviewOrders ? 'Пробная заявка №'+id : 'Заявка №'+id+' принята';
       byId('result').textContent = reviewOrders
-        ? 'Откройте раздел «Заявки», чтобы посмотреть карточку и изменить статус. Уведомление в MAX не отправлялось.'
+        ? 'Пробная заявка сохранена только в этом браузере. Уведомление в MAX не отправлялось.'
         : 'Спасибо! Продавец свяжется с вами по указанному телефону, чтобы уточнить цену и доставку.';
-      if (reviewOrders && location.protocol !== 'file:') {
-        byId('review-link').href = 'admin.html?view=orders';
-        byId('review-link').hidden = false;
-      }
       modal.scrollTop = 0;
       byId('done').focus();
     } catch (reason) { fail(reason.message); }
@@ -1193,19 +1188,15 @@ async function endOwnerSession(){
 }
 async function updateOwnerTools() {
   const tools = document.querySelector('.owner-tools');
-  const entry = document.querySelector('.owner-link');
-  if (!entry || !tools) return;
+  if (!tools) return;
   tools.hidden = true;
-  if (location.protocol === 'file:') {
-    entry.hidden = true;
-    return;
-  }
+  if (location.protocol === 'file:') return;
   try {
     if (!await hasOwnerSession()) return;
   } catch { return; }
   const action = tools.querySelector('.owner-task');
   const end = tools.querySelector('.owner-exit');
-  const admin = entry.getAttribute('href');
+  const admin = tools.querySelector('.owner-home').getAttribute('href');
   if (route[0] === 'product' && products.some(item => item.id === route[1])) {
     action.href = admin + '?edit=' + encodeURIComponent(route[1]);
     action.textContent = 'Редактировать товар';
@@ -1310,10 +1301,6 @@ if (typeof window !== 'undefined') {
         <a href="?page=%2Frecommendations%2F">Подбор и обслуживание</a>
         <a href="?page=%2Fdelivery%2F">Доставка</a>
         <a href="?page=%2Fcontacts%2F">Как заказать</a>
-        <a class="owner-link" href="admin.html" rel="nofollow">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>
-          Владельцу
-        </a>
       </nav>
     </div>
   </footer>
@@ -1340,7 +1327,6 @@ if (typeof window !== 'undefined') {
       </form>
       <div id="order-success" role="status" hidden>
         <p id="order-result"></p>
-        <a id="order-review-link" class="button button--primary" hidden>Открыть в админке</a>
         <button class="button button--outline" id="order-done" type="button">Закрыть</button>
       </div>
     </div>
