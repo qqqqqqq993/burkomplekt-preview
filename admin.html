@@ -786,31 +786,26 @@ function updateMaxPreview() {
   else link.removeAttribute('href')
 }
 
-const previewInbox = true
-const sampleKey = 'burkomplekt-preview-orders-v1'
-function readSamples() {
+const tabOrdersKey = 'burkomplekt-tab-orders-v2'
+function readTabOrders() {
   try {
-    const data = JSON.parse(localStorage.getItem(sampleKey) || '[]')
+    const data = JSON.parse(sessionStorage.getItem(tabOrdersKey) || '[]')
     if (Array.isArray(data)) return data
   } catch {}
-  throw new Error('Включите сохранение данных в браузере для проверки заявок.')
+  throw new Error('Включите сохранение данных в браузере для сохранения заявки.')
 }
-function writeSamples(rows) {
-  try { localStorage.setItem(sampleKey,JSON.stringify(rows.slice(0,100))) }
-  catch { throw new Error('Браузер не разрешил сохранить пробную заявку.') }
+function writeTabOrders(rows) {
+  try { sessionStorage.setItem(tabOrdersKey,JSON.stringify(rows.slice(0,100))) }
+  catch { throw new Error('Браузер не разрешил сохранить заявку.') }
 }
 
 async function orderRequest(method,path,body) {
-  if (method === 'CLEAR') {
-    localStorage.removeItem(sampleKey)
-    return
-  }
-  const list = readSamples()
+  const list = readTabOrders()
   if (method==='PATCH') {
     const row = list.find(r=>r.id===Number(path.slice(1)))
     if (!row || row.status!==body.previous) throw new Error('Обновите список заявок.')
     row.status=body.status
-    writeSamples(list)
+    writeTabOrders(list)
     return row
   }
   const params = new URLSearchParams(path)
@@ -820,7 +815,6 @@ async function orderRequest(method,path,body) {
   for (const row of list) counts[row.status]++
   if (params.get('summary')) return {counts,configured:false}
   const items = list.filter(row=>!filter||row.status===filter).slice((page-1)*25,page*25)
-    .map(row=>({...row,phone:'+7 (000) 000-00-00',name:'Иван',city:'Казань',delivery:'preview'}))
   return {items,counts,page,configured:false}
 }
 
@@ -833,7 +827,7 @@ function createOrderDesk() {
   const filterNames = {'':'Все',new:'Новые',working:'В работе',done:'Выполнены'}
   const deliveries = {
     sent:'Отправлено в MAX', pending:'В очереди MAX', waiting:'Без уведомления', failed:'Ошибка отправки в MAX',
-    retry:'MAX временно недоступен. Повторим отправку', preview:'Пробная заявка'
+    retry:'MAX временно недоступен. Повторим отправку'
   }
   const time = new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Samara'})
   let status = '', page = 1, generation = 0, timer, changing = false
@@ -873,8 +867,8 @@ function createOrderDesk() {
     const details = element('div','inbox-product')
     details.append(element('strong','',row.product),element('small','',[row.variant, 'Количество — '+row.quantity].filter(Boolean).join(' · ')))
     const person = element('div','inbox-customer')
-    const phone = element(previewInbox?'span':'a','inbox-phone',row.phone)
-    if (!previewInbox && /^\+\d+$/.test(row.phone)) phone.href = 'tel:'+row.phone
+    const phone = element('a','inbox-phone',row.phone)
+    if (/^\+\d+$/.test(row.phone)) phone.href = 'tel:'+row.phone
     person.append(element('strong','',row.name),phone,element('small','',row.city))
     const actions = element('div','inbox-actions')
     const select = element('select','')
@@ -900,10 +894,8 @@ function createOrderDesk() {
     const total = counts.new + counts.working + counts.done
     counter.hidden = !counts.new
     counter.textContent = String(counts.new)
-    const channel = previewInbox
-      ? 'Проверка формы на этом устройстве. Все контакты вымышлены, уведомления в MAX отключены.'
-      : configured ? 'Уведомления MAX настроены. Результат отправки виден у каждой заявки.'
-      : 'Бот MAX не подключён. Заявки сохраняются на сайте без уведомлений.'
+    const channel = configured ? 'Уведомления MAX настроены. Результат отправки виден у каждой заявки.'
+      : 'Здесь видны только заявки из этой вкладки. Продавцу они не отправляются.'
     get('orders-channel').textContent = get('max-alerts').textContent = channel
     if (!items) return
     for (const button of filters) {
@@ -911,7 +903,6 @@ function createOrderDesk() {
       button.setAttribute('aria-pressed',String(status===key))
       button.textContent = filterNames[key]+' · '+(key ? counts[key] : total)
     }
-    get('orders-clear').hidden = !previewInbox || !total
     const last = Math.max(1,Math.ceil((status?counts[status]:total)/25))
     if (page>last) { page=last; return refresh() }
     get('orders-pager').hidden = last<=1
@@ -922,7 +913,7 @@ function createOrderDesk() {
     if (!items.length) {
       const empty = element('div','inbox-empty')
       empty.append(element('h3','',status?'Заявок с таким статусом пока нет':'Заявок пока нет'))
-      empty.append(element('p','muted',previewInbox?'Откройте товар и нажмите «Оставить заявку», чтобы проверить форму.':'Здесь появятся заявки, отправленные покупателями через форму на сайте.'))
+      empty.append(element('p','muted','Здесь появятся заявки, отправленные покупателями через форму на сайте.'))
       const link = element('a','button outline','Перейти в каталог')
       link.href = get('orders-catalog').getAttribute('href')
       empty.append(link)
@@ -958,16 +949,6 @@ function createOrderDesk() {
   get('orders-prev').addEventListener('click',()=>{page=Math.max(1,page-1);refresh()})
   get('orders-next').addEventListener('click',()=>{page++;refresh()})
   get('orders-refresh').addEventListener('click',()=>{notice();refresh()})
-  get('orders-clear').addEventListener('click',async()=>{
-    if (!previewInbox || !window.confirm('Очистить только пробные заявки в этом браузере?')) return
-    try {
-      await orderRequest('CLEAR','')
-      status=''
-      page=1
-      notice()
-      await refresh()
-    } catch (e) {notice(e.message,true)}
-  })
   function updateIfIdle() {
     if (active && !document.hidden && !rows.contains(document.activeElement)) refresh()
   }
@@ -1451,7 +1432,6 @@ try { await openWorkspace() } catch(error) { get('loading').textContent=error.me
           <span id="orders-page"></span>
           <button id="orders-next" type="button" class="button outline">Далее</button>
         </div>
-        <button type="button" id="orders-clear" class="button danger" hidden>Очистить пробные заявки</button>
       </section>
 
       <div id="products" class="catalog-layout">

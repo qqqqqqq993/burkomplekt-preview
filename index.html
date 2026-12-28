@@ -241,7 +241,6 @@ body:has(.media-viewer[open]) { overflow: hidden; }
 .order-options { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
 #order-dialog { width:min(550px,calc(100% - 24px)); max-height:calc(100dvh - 24px); }
 #order-info, #order-result { color:var(--muted); font-size:.96rem; line-height:1.45; }
-#order-info.review-note { background:var(--tint); padding:12px 14px; border-left:3px solid var(--orange); font-size:.91rem; }
 .order-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 14px; }
 .order-fields .wide {grid-column:1/-1}
 .order-fields label { font-size:.9rem; font-weight:650; }
@@ -1066,27 +1065,26 @@ function handleRequest(products, maxUrl, phone) {
   });
 }
 
-const reviewOrders = true;
-const sampleKey = 'burkomplekt-preview-orders-v1'
-function readSamples() {
+const tabOrdersKey = 'burkomplekt-tab-orders-v2'
+function readTabOrders() {
   try {
-    const data = JSON.parse(localStorage.getItem(sampleKey) || '[]')
+    const data = JSON.parse(sessionStorage.getItem(tabOrdersKey) || '[]')
     if (Array.isArray(data)) return data
   } catch {}
-  throw new Error('Включите сохранение данных в браузере для проверки заявок.')
+  throw new Error('Включите сохранение данных в браузере для сохранения заявки.')
 }
-function writeSamples(rows) {
-  try { localStorage.setItem(sampleKey,JSON.stringify(rows.slice(0,100))) }
-  catch { throw new Error('Браузер не разрешил сохранить пробную заявку.') }
+function writeTabOrders(rows) {
+  try { sessionStorage.setItem(tabOrdersKey,JSON.stringify(rows.slice(0,100))) }
+  catch { throw new Error('Браузер не разрешил сохранить заявку.') }
 }
 async function submitOrder(payload) {
   const product = products.find(p=>p.id === payload.productId)
   const variant = product?.variants?.find(v=>v.id === payload.variantId)
   if (!product || (product.variants?.length && !variant)) throw new Error('Проверьте товар и размер.')
-  const list = readSamples()
+  const list = readTabOrders()
   const id = (list[0]?.id || 0) + 1
-  // Only a product snapshot, quantity, timestamp and status are kept on the review site.
-  writeSamples([{id,product:product.name,variant:variant?.label || '',quantity:payload.quantity,
+  writeTabOrders([{id,product:product.name,variant:variant?.label || '',quantity:payload.quantity,
+    name:payload.name,phone:payload.phone,city:payload.city,delivery:'waiting',
     status:'new',created:Date.now()},...list])
   return {id}
 }
@@ -1101,17 +1099,6 @@ function installOrderForm() {
   const selected = () => products.find(p=>p.id === productField.value);
   let sending = false;
   let requestId;
-  if (reviewOrders) {
-    byId('info').className = 'review-note';
-    byId('info').textContent = 'Пробная заявка с вымышленными контактами. Она появится только в этом браузере, продавцу ничего не уйдёт.';
-    byId('consent').textContent = 'Проверить отправку на примере вымышленных данных.';
-    send.textContent = 'Создать пробную заявку';
-    for (const id of ['name','phone','city']) byId(id).readOnly = true;
-  } else {
-    byId('name').autocomplete = 'name';
-    byId('phone').autocomplete = 'tel';
-    byId('city').autocomplete = 'address-level2';
-  }
   function sizes(variantId) {
     const item = selected();
     const sizes = item?.variants || [];
@@ -1127,11 +1114,6 @@ function installOrderForm() {
     productField.replaceChildren(...products.map(p=>new Option(p.name,p.id)));
     if (card.product) productField.value = card.product;
     sizes(card.variant);
-    if (reviewOrders) {
-      byId('name').value = 'Иван';
-      byId('phone').value = '+7 (000) 000-00-00';
-      byId('city').value = 'Казань';
-    }
     requestId = crypto.randomUUID();
     byId('title').textContent = 'Оставить заявку';
     form.hidden = false;
@@ -1163,15 +1145,13 @@ function installOrderForm() {
     close.disabled = true;
     form.inert = true;
     const original = send.textContent;
-    send.textContent = 'Отправляем…';
+    send.textContent = 'Сохраняем…';
     try {
       const {id} = await submitOrder(payload);
       form.hidden = true;
       success.hidden = false;
-      byId('title').textContent = reviewOrders ? 'Пробная заявка №'+id : 'Заявка №'+id+' принята';
-      byId('result').textContent = reviewOrders
-        ? 'Пробная заявка сохранена только в этом браузере. Уведомление в MAX не отправлялось.'
-        : 'Спасибо! Продавец свяжется с вами по указанному телефону, чтобы уточнить цену и доставку.';
+      byId('title').textContent = 'Заявка №'+id+' сохранена';
+      byId('result').textContent = 'Заявка сохранена в этой вкладке. Продавцу она не отправлялась.';
       modal.scrollTop = 0;
       byId('done').focus();
     } catch (reason) { fail(reason.message); }
@@ -1308,22 +1288,22 @@ if (typeof window !== 'undefined') {
     <div class="dialog-body">
       <button class="dialog-close" id="order-close" aria-label="Закрыть форму" type="button">×</button>
       <h2 id="order-title">Оставить заявку</h2>
-      <form id="order-form" method="post" autocomplete="off">
-        <p id="order-info">Оставьте контакты, чтобы продавец уточнил наличие, стоимость и доставку.</p>
+      <form id="order-form" method="post" autocomplete="on">
+        <p id="order-info">Данные останутся в этой вкладке и не будут отправлены продавцу.</p>
         <div class="order-fields">
           <label class="wide">Товар<select id="order-product" required></select></label>
           <label id="order-size-field">Размер<select id="order-size"></select></label>
           <label>Количество<input id="order-qty" type="number" step="1" min="1" max="9999" inputmode="numeric" value="1" required></label>
-          <label>Имя<input id="order-name" maxlength="80" placeholder="Как к вам обращаться" required></label>
-          <label>Телефон<input id="order-phone" type="tel" inputmode="tel" maxlength="25" placeholder="+7 (___) ___-__-__" required></label>
-          <label class="wide">Город доставки<input id="order-city" maxlength="100" placeholder="Например, Ижевск" required></label>
+          <label>Имя<input id="order-name" name="name" autocomplete="name" maxlength="80" placeholder="Как к вам обращаться" required></label>
+          <label>Телефон<input id="order-phone" name="phone" autocomplete="tel" type="tel" inputmode="tel" maxlength="25" placeholder="+7 (___) ___-__-__" required></label>
+          <label class="wide">Город доставки<input id="order-city" name="city" autocomplete="address-level2" maxlength="100" placeholder="Ваш город" required></label>
         </div>
         <input id="order-website" type="text" tabindex="-1" aria-hidden="true" autocomplete="off">
         <label class="order-agreement"><input id="order-agree" type="checkbox" required>
-          <span id="order-consent">Согласен на обработку моих данных для ответа на заявку и передачу заявки продавцу через MAX.</span>
+          <span id="order-consent">Сохранить данные в этой вкладке до её закрытия.</span>
         </label>
         <p id="order-error" role="alert" hidden></p>
-        <button class="button button--primary" id="order-send" type="submit">Отправить заявку</button>
+        <button class="button button--primary" id="order-send" type="submit">Сохранить заявку</button>
       </form>
       <div id="order-success" role="status" hidden>
         <p id="order-result"></p>
